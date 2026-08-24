@@ -197,7 +197,6 @@ and log the swallowed exception with a traceback rather than only folding its
 - [ ] Single- and zero-observation fixtures assert value, flag, and reason
 - [ ] Mutation-tested both ways: restore the `0.0` return, and drop the gate
 
-Related: **running-resumable-sync-jobs** for the same unknown-vs-zero distinction
-in fetched and aggregated data, **building-llm-backed-features** for why an empty
-evaluator set is not a clean pass, and **testing-python-libraries** for proving a
-regression test can actually fail.
+Related: **shipping-across-surfaces** (cross-surface-changes.md) for the same
+unknown-vs-zero distinction in serialized surfaces, and **testing-strategy**
+(python/testing-strategy.md) for proving a regression test can actually fail.

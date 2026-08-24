@@ -1,185 +1,84 @@
 ---
 name: ai-assistant-integration
-description: "Use when configuring AI coding assistants (GitHub Copilot, Ollama, Codex, opencode, Cursor, Windsurf) for a project."
+description: "Use when configuring AI coding assistants (OpenCode, Codex CLI, Claude Code, Cursor, Windsurf) for a project. Defines the universal AGENTS.md anchor plus per-harness wiring for jagskills."
 ---
 
 # AI Assistant Integration
 
-## Overview
+## Universal anchor: AGENTS.md
 
-Configure all major AI coding assistants to follow the `.jagskill` coding conventions and the skills in this framework. Each platform has its own configuration mechanism. Create the AGENTS.MD using the skills mentioned here and specify to refer the skills for development.
-
-## GitHub Copilot
-
-### `.github/copilot-instructions.md`
-```markdown
-# Copilot Instructions
-
-This project follows the conventions defined in `.jagskill` at the project root.
-
-Key patterns:
-- {{LANGUAGE}} {{VERSION}}, {{FRAMEWORK}}, {{DATABASE}}
-- {{TEST_FRAMEWORK}} class-based tests with parametrize
-- Service classes with constructor DI (logger first param)
-- {{ERROR_HANDLING_PATTERN}}
-- Logging via `create_logger()` from `common.logging_utils`
-- Exception logging: `logger.exception(f"...\n")`
-- Type hints on all public functions
-- Imports grouped: stdlib / third-party / local
-```
-
-### `.github/copilot-rules.json`
-```json
-{
-  "rules": [
-    {
-      "pattern": "**/*.py",
-      "instructions": "Follow .jagskill conventions."
-    }
-  ]
-}
-```
-
-## Roo Code (Roo)
-
-### `roo.json`
-```json
-{
-  "skills": {
-    "enabled": true,
-    "paths": [".skills"]
-  },
-  "instructions": "Follow .jagskill for coding conventions. Use skills from .skills for workflows.",
-}
-```
-
-
-## Ollama + Continue.dev
-
-### `~/.continue/config.json`
-```json
-{
-  "models": [
-    {
-      "title": "Ollama Local",
-      "provider": "ollama",
-      "model": "codellama:34b",
-      "contextLength": 16384
-    }
-  ],
-  "rules": [
-    {
-      "title": "Project Conventions",
-      "content": "Follow the coding conventions in .jagskill at the project root."
-    }
-  ],
-  "tabAutocompleteModel": {
-    "title": "Ollama Starcoder",
-    "provider": "ollama",
-    "model": "starcoder2:15b"
-  },
-  "systemPrompt": "Follow the patterns in .jagskill strictly."
-}
-```
-
-### `.continuerc.json`
-```json
-{
-  "rules": [
-    {
-      "file": ".jagskill",
-      "description": "Project coding conventions"
-    }
-  ],
-  "skills": {
-    "paths": [".skills"],
-    "autoLoad": true
-  }
-}
-```
-
-## OpenAI Codex
-
-Add project context when working with Codex CLI or the Codex app:
+OpenCode, Codex CLI, and Claude Code all read `AGENTS.md` at the project root (Claude Code also reads `CLAUDE.md`). Generate ONE `AGENTS.md` that points at this framework — it works everywhere:
 
 ```markdown
-# Project Context for Codex
+# Project Agent Instructions
 
-This project uses the jagskill skills framework (.skills).
+Stack: {{LANGUAGE}} {{VERSION}} · {{FRAMEWORK}} · {{DATABASE}}
 
-CONVENTIONS (from .jagskill):
-- {{LANGUAGE}} {{VERSION}}, {{FRAMEWORK}}, {{DATABASE}}
-- {{TEST_FRAMEWORK}} tests with parametrize
-- Functions return (result, error) tuples (or whatever the project uses)
-- Logging via create_logger(name, log_file)
-- Exception blocks: logger.exception(f"...\n")
-- Type hints required on all public functions
+## Conventions (read before writing code)
+- Master conventions: `.jagskill` at project root
+- Workflow skills live in `skills/common/`, `skills/python/`, `skills/javascript/`
+  - TDD before implementation code        -> skills/common/test-driven-development.md
+  - Root cause before fixes               -> skills/common/debugging.md
+  - Evidence before completion claims     -> skills/python/verification.md
+  - Code quality / lint / types           -> skills/python/code-quality.md
+  - Testing patterns                      -> skills/python/testing-strategy.md
+  - API design & deprecation              -> skills/python/api-design.md
 
-WORKFLOW SKILLS (in .skills):
-- brainstorming.md → Design first
-- test-driven-development.md → RED-GREEN-REFACTOR
-- debugging.md → 4-phase root cause
-- code-review.md → Review before merging
-- verification.md → Evidence before claims
-- parallel-agent-deployment.md → Parallel execution
-- frontend-development.md → UI patterns
-- ai-assistant-integration.md → This file
-
-ARCHITECTURE:
-- routes/ → API endpoints (thin)
-- services/ → Business logic (constructor DI)
-- core/ → Domain logic / orchestration
-- common/ → Shared utilities
+## Rules
+1. Match existing repo style over generic best practices.
+2. Type hints on all public functions; imports grouped stdlib/third-party/local.
+3. Exceptions: catch specific, log with traceback, never silent.
+4. No secrets in code or commits.
+5. Never claim a command passed unless you ran it and saw the output.
 ```
 
-## OpenCode
+Keep `AGENTS.md` under ~100 lines — it loads into every session on every harness.
 
-### `.opencode/plugins/jagskill.md`
-jagskills is installed as a plugin. Skills are loaded from `.skills`:
-```json
+## Per-harness wiring
+
+### OpenCode
+
+Skills auto-discovered via config (`~/.config/opencode/opencode.json(c)`):
+
+```jsonc
 {
-  "plugin": ["jagan-jijo@git+https://github.com/jagan-jijo/jagskills.git"],
-  "skills.paths": [".skills"]
+  "$schema": "https://opencode.ai/config.json",
+  "skills": { "paths": ["./skills"] }
 }
 ```
 
-## Cursor
+Multi-agent team: invoke the `opencode-team-setup` skill (`common/opencode-team-setup.md`) — installs plan/build/python/researcher/webbot/tester/ops/reporter subagents into `.opencode/agents/`.
 
-### `.cursorrules`
+### Codex CLI
+
+No native skill loader — relies entirely on `AGENTS.md` (above). Optionally add `~/.codex/AGENTS.md` for personal/global instructions. Keep project facts in the root file.
+
+### Claude Code
+
+- Reads `AGENTS.md` and/or `CLAUDE.md`.
+- Native skills: place copies (or symlinks) of this folder's files under `.claude/skills/<name>/SKILL.md` with the same YAML frontmatter.
+- Multi-agent equivalent of the OpenCode team: same agent definitions work as `.claude/agents/*.md` (same frontmatter fields: `description`, `mode` maps to agent type, `permission` ignored — use Claude Code permission syntax).
+
+### Cursor / Windsurf
+
+`.cursorrules` / `.windsurfrules`: point at `.jagskill` + `AGENTS.md`:
+
 ```markdown
-You are working on {{PROJECT_NAME}} — a {{DESCRIPTION}}.
-
-CRITICAL RULES:
-1. Follow .jagskill conventions exactly
-2. Use the project's logging utility (from common.logging_utils or similar)
-3. {{ERROR_HANDLING_RULE}}
-4. Service classes take logger as first constructor param
-5. Exception blocks use: logger.exception(f"...\n")
-6. TDD: Write tests first, watch them fail, then implement
-7. Verify claims with fresh command output (verification.md skill)
-8. Check knowledgebase/ before implementing new patterns
-
-WORKFLOW:
-- New feature: brainstorming → design → TDD → verification → code review
-- Bug fix: debugging (find root cause first) → TDD → verification
-- Multi-task: parallel-agent-deployment
+Follow coding conventions in .jagskill and workflow rules in AGENTS.md.
 ```
 
-## Windsurf
+## Files to create per project
 
-### `.windsurfrules`
-Same as `.cursorrules` above — follow `.jagskill` conventions, use skills from `.skills`.
+| File | Purpose | Loaded by |
+|---|---|---|
+| `AGENTS.md` | Universal anchor + skill index | OpenCode, Codex, Claude Code |
+| `.jagskill` | Project coding conventions | All (referenced) |
+| `CLAUDE.md` | Optional symlink/copy of AGENTS.md | Claude Code |
+| `.opencode/agents/*` | Subagent team (via opencode-team-setup) | OpenCode |
+| `.claude/skills/*` | Optional native skill copies | Claude Code |
 
-## Summary: Files to Create Per Project
+## Portability rules
 
-| File | Platform | Purpose |
-|------|----------|---------|
-| `.jagskill` | All | Master coding conventions (EDIT for each project) |
-| `.github/copilot-instructions.md` | GitHub Copilot | Instructions for Copilot |
-| `roo.json` | Roo Code | Skills config |
-| `.roo/rules.md` | Roo Code | Additional rules |
-| `.continuerc.json` | Continue.dev (Ollama) | Rules + skills config |
-| `.cursorrules` | Cursor | Cursor instructions |
-| `.windsurfrules` | Windsurf | Windsurf instructions |
-| `.skills*.md` | All | Workflow skills |
-| `AGENTS.md` | All | Agent instructions |
+1. Skill bodies are tool-neutral: never reference harness-specific tools ("Task tool", "@mentions"). Say "delegate to a subagent if supported; otherwise perform the role inline".
+2. Platform-specific configuration lives ONLY in this file — never inside skill bodies.
+3. Frontmatter `name` + `description` on every skill: description doubles as the routing trigger for OpenCode and Claude Code discovery.

@@ -1,3 +1,8 @@
+---
+name: project-setup
+description: "Use when setting up a Python project's CI and tooling: GitHub Actions matrix, pinned linters/formatters/toolchains, tox interpreter policy, pre-commit config, .gitignore."
+---
+
 # Python Project Setup
 
 ## GitHub Actions CI
@@ -103,7 +108,7 @@ repos:
 
 ### Release Workflow
 
-The tag-triggered PyPI publish workflow (trusted publishing, GitHub release, and the release runbook) is owned by the `managing-python-releases` skill (see its AUTOMATION.md reference). Keep one copy there rather than a second `release.yml` here.
+Use a tag-triggered publish workflow with trusted publishing (build with `uv`, publish via `pypa/gh-action-pypi-publish`) — no stored API tokens. Keep release automation in its own workflow file, triggered only on version tags.
 
 ### .gitignore
 

@@ -144,8 +144,8 @@ Step 3 is the one that gets skipped, and it is the only step that distinguishes
 disk, or it passes against the sources and proves nothing.
 
 For language-specific artifact inspection (wheels, sdists, console scripts), see
-`packaging-python-libraries`. For pinning the tools that produce and check these
-artifacts, see the CI tooling section of `setting-up-python-libraries`.
+the **packaging** skill. For pinning the tools that produce and check these
+artifacts, see the **project-setup** skill.
 
 ## Checklist
 

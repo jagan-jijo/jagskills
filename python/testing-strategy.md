@@ -1,4 +1,9 @@
-# Python Library Testing
+---
+name: testing-strategy
+description: "Use when writing or reviewing Python tests: pytest config, fixtures, parametrization, mocking, mutation testing (prove tests can fail), ambient-state pinning (env vars, globals, CWD, clock), and coverage gates."
+---
+
+# Python Testing Strategy
 
 ## Quick Start
 
@@ -256,11 +261,4 @@ Testing:
 - [ ] Tests run in CI
 ```
 
-## Learn More
-
-This skill is based on the [Code Quality](https://mcginniscommawill.com/guides/python-library-development/#code-quality-the-foundation) section of the [Guide to Developing High-Quality Python Libraries](https://mcginniscommawill.com/guides/python-library-development/) by [Will McGinnis](https://mcginniscommawill.com/). See these posts for deeper coverage:
-
-- [Testing with Pytest](https://mcginniscommawill.com/posts/2025-02-04-testing-pytest-intro/)
-- [Testing Coverage](https://mcginniscommawill.com/posts/2025-02-09-testing-coverage/)
-- [Testing with Tox](https://mcginniscommawill.com/posts/2025-02-13-testing-tox/)
-- [Testing with Mocking](https://mcginniscommawill.com/posts/2025-02-16-testing-mocking/)
+Deeper coverage: [Guide to Developing High-Quality Python Libraries](https://mcginniscommawill.com/guides/python-library-development/) (Will McGinnis).

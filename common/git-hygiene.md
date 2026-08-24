@@ -19,16 +19,6 @@ it keeps shipping.
 
 To actually stop tracking a file while keeping your local copy:
 
-**⚠️ Confirmation required before committing**
-
-This will create a commit that affects the repository history. Please confirm:
-
-1. Have you rotated any compromised credentials FIRST? (Required - history is public the moment it was pushed)
-2. Is this the correct file/path to untrack?
-3. Do you want to proceed with creating this commit?
-
-If confirmed, run:
-
 ```bash
 git rm --cached path/to/file        # untrack, leave working-tree copy in place
 git rm -r --cached some/dir/        # for a directory
@@ -36,6 +26,8 @@ echo "path/to/file" >> .gitignore   # then ignore it so it doesn't come back
 ```
 
 `--cached` is the important flag — plain `git rm` deletes the working copy too.
+
+Before committing an untrack, confirm with the user: (1) any compromised credentials were **rotated first** — history is public the moment it was pushed; (2) this is the correct file/path; (3) they want the commit.
 
 ## Audit what a repo actually tracks
 
@@ -208,5 +200,4 @@ Prevent:
 - [ ] Verification bracketed by `git status --short`; only reviewed paths staged
 ```
 
-For scanning source code for vulnerabilities and hardcoded-secret *patterns*, see
-the **auditing-python-security** skill — this skill is about what git *tracks*.
+For scanning source code for vulnerabilities and hardcoded-secret *patterns*, use a security-scanning workflow or tool (e.g. `bandit`, `pip-audit`) — this skill is about what git *tracks*.

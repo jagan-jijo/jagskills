@@ -1,3 +1,8 @@
+---
+name: library-review
+description: "Use when evaluating a third-party Python library before adopting it: 5-minute health check, review dimensions, red/green flags, report template."
+---
+
 # Python Library Review
 
 ## Quick Health Check (5 min)
@@ -65,10 +70,6 @@ uvx bandit -r src/                          # Security?
 
 1. [High priority action]
 2. [Medium priority action]
-
-For detailed checklists, see:
-- **[CHECKLIST.md](CHECKLIST.md)** - Full review checklist
-- **[REPORT_TEMPLATE.md](REPORT_TEMPLATE.md)** - Complete report template
 
 ## Best Practices Checklist
 

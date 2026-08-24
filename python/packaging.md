@@ -1,4 +1,9 @@
-# Python Library Packaging
+---
+name: packaging
+description: "Use when packaging or publishing a Python package: pyproject.toml essentials, uv build, wheel content verification, clean-venv install proof, direct-reference deps, module/package collision footguns."
+---
+
+# Python Packaging
 
 ## pyproject.toml Essentials
 
@@ -39,16 +44,12 @@ uvx twine check dist/*       # Validate metadata
 
 ## Publishing to PyPI
 
-Prefer **trusted publishing** from CI (no stored token) — see the CI section below. For a manual publish, upload with twine via `uvx`:
+Prefer **trusted publishing** from CI (tag-triggered workflow, no stored token). For a manual publish, upload with twine via `uvx`:
 
 ```bash
 uvx twine upload --repository testpypi dist/*  # Test first
-uvx twine upload dist/*                        # Production (uses a PyPI token)
+uvx twine upload dist/*                        # Production
 ```
-
-## GitHub Actions (Trusted Publishing)
-
-Publishing is automated by the canonical tag-triggered release workflow in the `managing-python-releases` skill — one pipeline builds with `uv` and publishes via trusted publishing. See the [managing-python-releases](../release-management/AUTOMATION.md) skill; don't maintain a second copy here.
 
 ## Dependency Best Practices
 

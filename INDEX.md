@@ -1,87 +1,103 @@
 # Universal Skills Framework
 
-A comprehensive set of workflow skills for AI coding assistants (GitHub Copilot, Roo Code, Ollama, OpenAI Codex, opencode, Cursor, Windsurf, Claude Code). Drop into any project for disciplined, consistent development workflows.
+A comprehensive set of workflow skills for AI coding assistants (OpenCode, Codex CLI, Claude Code, GitHub Copilot, Cursor, Windsurf). Drop into any project for disciplined, consistent development workflows with minimal token usage.
 
 ## Quick Start
 
-1. Copy `.skills` into your project
-2. Edit `jagskill` with your project's actual conventions
-3. Configure your AI assistant per `ai-assistant-integration.md`
-4. Start working — assistants auto-load relevant skills
+1. Copy this folder into your project as `skills/`
+2. Edit `.jagskill` with your project's actual conventions
+3. Generate `AGENTS.md` per `common/ai-assistant-integration.md` (universal anchor for OpenCode / Codex / Claude Code)
+4. Optional: invoke `opencode-team-setup` to install a multi-agent subagent team
 
 ## Skills Overview
+
+### Workflow (`common/`)
 
 | Skill | File | When to Use |
 |-------|------|-------------|
 | **Brainstorming** | `brainstorming.md` | Before ANY creative work — refine ideas into designs |
 | **TDD** | `test-driven-development.md` | Before writing ANY implementation code — RED-GREEN-REFACTOR |
-| **Debugging** | `debugging.md` | When encountering bugs, test failures, unexpected behavior |
-| **Parallel Agents** | `parallel-agent-deployment.md` | When facing 2+ independent tasks |
-| **Verification** | `verification.md` | Before claiming work is complete — evidence before claims |
+| **Debugging** | `debugging.md` | Bugs/test failures/unexpected behavior — root cause before fixes |
+| **Verification** | `python/verification.md` | Before claiming work is complete — evidence or it didn't happen |
 | **Code Review** | `code-review.md` | After completing tasks, before merging |
-| **Frontend Development** | `frontend-development.md` | UI/UX patterns + API-driven architecture; master orchestrator skill |
-| **AI Integration** | `ai-assistant-integration.md` | Config files for every platform (Copilot, Roo Code, Codex, opencode, Cursor, Windsurf) |
-| **AI Memory** | `common/ai-mem.md` | Obsidian integration, project memory under .memory/, opencode-meme references, persistent across sessions |
-| **Jagskill** | `jagskill` | Project-level Python coding conventions, threading, TDD, FastAPI |
-| **API Design** | `python/api-design.md` | Progressive disclosure, naming conventions, API evolution |
-| **CLI Development** | `python/cli-development.md` | Click vs Typer, entry points, common patterns |
-| **Code Quality** | `python/code-quality.md` | Ruff + mypy config, type hints, anti-patterns |
-| **Logging** | `python/logging-skill.md` | Loggers with optional Teams/email (disabled by default) |
-| **GSAP** | `javascript/gsap-skill.md` | Animation + memory vault integration |
-| **Testing Strategy** | `python/testing-strategy.md` | pytest config, fixtures, parametrization, coverage |
+| **AI Integration** | `ai-assistant-integration.md` | AGENTS.md anchor + per-harness wiring (OpenCode, Codex, Claude) |
+| **OpenCode Team Setup** | `opencode-team-setup.md` | Installs plan/build/python/frontend/researcher/webbot/tester/ops/reporter subagents |
+| **AI Memory** | `ai-mem.md` | Obsidian-style project memory under `.memory/`, vector DB, prompt history |
+| **Backend Architecture** | `backend-architecture.md` | Where code belongs in layered FastAPI services |
+| **Git Hygiene** | `git-hygiene.md` | Secrets/artifacts in repos: prevent, detect, remediate |
+| **GitHub Actions** | `github-actions.md` | Cut CI minutes/wall-clock without losing coverage |
+| **Cross-Surface Changes** | `cross-surface-changes.md` | Land user-facing facts everywhere they're stated |
+| **Derived Metrics** | `derived-metrics.md` | Statistics/thresholds on small samples; undefined ≠ zero |
+| **External Behaviour** | `external_behaviour.md` | Probe third-party libs/APIs before depending on them |
+| **Untrusted Content** | `rendering-untrusted-content.md` | Render authored content without XSS |
+| **Build Artifacts** | `shipping-build-artifacts.md` | Make build/package/release scripts real gates |
+
+### Python (`python/`)
+
+| Skill | File | When to Use |
+|-------|------|-------------|
+| **Jagskill Master** | `../jagskill` | Project-level Python conventions, threading, TDD, FastAPI |
+| **Code Quality** | `code-quality.md` | Ruff + mypy config, type hints, anti-patterns |
+| **Testing Strategy** | `testing-strategy.md` | pytest config, fixtures, mutation testing, ambient state |
+| **Verification** | `verification.md` | Verification commands per claim type |
+| **API Design** | `api-design.md` | API evolution, deprecation lifecycle, fail-loud errors |
+| **CLI Development** | `cli-development.md` | Click vs Typer, entry points, CliRunner testing |
+| **Logging** | `logging-skill.md` | create_logger util; Teams/email handlers (disabled by default) |
+| **Performance** | `performance.md` | Benchmarking gates, profiling tool selection |
+| **Packaging** | `packaging.md` | pyproject.toml, wheel verification, clean-install proof |
+| **Project Setup** | `project-setup.md` | CI matrix, pinned tooling, pre-commit, .gitignore |
+| **Documentation** | `documentation.md` | Docstrings, Sphinx setup, README template |
+| **Library Review** | `library-review.md` | Evaluate third-party libraries before adopting |
+| **Community** | `community.md` | CONTRIBUTING, templates, labels |
+
+### JavaScript (`javascript/`)
+
+| Skill | File | When to Use |
+|-------|------|-------------|
+| **Frontend Development** | `frontend-development.md` | UI/API-driven architecture orchestrator |
+| **GSAP** | `gsap-skill.md` | Animation patterns + reduced-motion |
+| **Browser Extensions** | `browser-extensions.md` | Manifest V3 service workers, chrome.storage safety |
 
 ## Workflow Templates
 
 ### Feature Development
-```
+```text
 brainstorming → design doc → TDD (per component) → verification → code review
 ```
 
 ### Bug Fix
-```
+```text
 debugging (root cause) → TDD (regression test) → fix → verification → code review
 ```
 
-### Multi-Feature Sprint
-```
-brainstorming (per feature) → design docs → parallel-agent-deployment
-  ├── Agent 1: Feature A → TDD → verification
-  ├── Agent 2: Feature B → TDD → verification
-  └── Agent 3: Feature C → TDD → verification
-→ code review → integration → verification
+### Multi-Agent Sprint (OpenCode team installed)
+```text
+plan routes tasks → researcher/webbot inspect → python/build/frontend implement
+→ tester verifies → ops checks runtime → reporter records context
 ```
 
 ## Skill Discovery
 
-AI assistants automatically discover skills by:
-1. Scanning `.skills` directory
-2. Matching skill `description` field in YAML frontmatter
+Assistants discover skills by:
+1. Reading `AGENTS.md` at the project root (all major harnesses)
+2. Matching YAML frontmatter `description` triggers (OpenCode, Claude Code native)
 3. Loading relevant skills based on the current task
 
 ## Extending
 
 To add a new skill:
-1. Create `.skillsyour-skill.md`
-2. Add YAML frontmatter with `name` and `description`
-3. Follow the Superpowers skill format (see existing files)
-4. Reference it from this INDEX.md
-
-## Integration with Superpowers
-
-
-- **OpenCode**: `{"plugin": ["jagskills@git+https://github.com/jagan-jijo/jagskills.git"]}`
-- **Codex CLI**: `/plugins` → search "Superpowers" → Install
-
-Superpowers provides the general development workflow; this folder provides project-level conventions and per-platform configuration.
+1. Create `<category>/your-skill.md`
+2. Add YAML frontmatter with `name` and trigger-rich `description`
+3. Keep it dense: rules, tables, checklists — not prose
+4. Reference only files/skills that exist in this repo
+5. Add it to this INDEX.md
 
 ## Customizing for Your Project
 
-After copying this folder, edit these files for your project:
+After copying this folder, edit these files:
 
 | File | What to Change |
 |------|----------------|
-| `jagskill` | Project name, architecture tree, actual module paths, language version, framework, database, dependencies |
-| `ai-assistant-integration.md` | Replace example code with your actual module paths and patterns |
-| `frontend-development.md` | Replace example API endpoints with your actual API |
-| `code-review.md` | Adjust checklist items to match your project's patterns |
-| `verification.md` | Replace verification commands with your project's actual commands |
+| `.jagskill` | Project name, architecture tree, module paths, language version, framework, database, dependencies |
+| `AGENTS.md` | Replace example module paths with your actual ones |
+| `javascript/frontend-development.md` | Replace example API endpoints with your actual API |

@@ -75,7 +75,7 @@ Each workflow is built into the skills — no need to remind your assistant each
 | **Frontend Dev** | UI components and pages | Building frontend interfaces |
 | **AI Integration** | Assistant configuration | Setting up AI assistants for a project |
 
-*(13 skills total — see INDEX.md for all)*
+*(see INDEX.md for all 29 skills)*
 
 ---
 
@@ -96,7 +96,7 @@ your-project/
 │   ├── testing-strategy.md
 │   ├── gsap-skill.md
 │   ├── logging-skill.md
-│   └── ... (all 71 skills)
+│   └── ... (all 29 skills)
 ├── .cursorrules        ← Cursor config (auto-generated)
 ├── .windsurfrules      ← Windsurf config (auto-generated)
 ├── .github/copilot-instructions.md  ← Copilot config
@@ -111,8 +111,8 @@ your-project/
 ✅ **AI assistants that just work** - Follow conventions without being told  
 ✅ **Consistent code across team** - New members adopt patterns immediately  
 ✅ **Reduced bugs** - TDD and verification built into every task  
-✅ **Switch assistants freely** - Same skills work across platforms  
-✅ **71 skills organized** - Cover Python, frontend, testing, quality, memory, and more  
+✅ **Switch assistants freely** - Same skills work across OpenCode, Codex CLI, Claude Code, Cursor, Windsurf
+✅ **29 skills organized** - Cover Python, frontend, testing, quality, memory, agents, and more  
 
 ---
 

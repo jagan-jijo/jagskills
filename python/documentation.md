@@ -1,6 +1,13 @@
-# Python Library Documentation
+---
+name: documentation
+description: "Use when writing Python project docs: Google-style docstrings, Sphinx setup (furo + autodoc + napoleon), README template, ReadTheDocs config."
+---
 
-## Docstring Style (Google)
+# Python Documentation
+
+## Docstring Style
+
+Match the project's existing style (Google shown; use Sphinx `:param:` style if that's the repo convention — see `.jagskill`). Every module, class, and public function gets a docstring.
 
 ```python
 def encode(latitude: float, longitude: float, *, precision: int = 12) -> str:
@@ -94,6 +101,4 @@ python:
       extra_requirements: [docs]
 ```
 
-For detailed setup, see:
-- **[SPHINX_CONFIG.md](SPHINX_CONFIG.md)** - Full Sphinx configuration
-- **[TUTORIALS.md](TUTORIALS.md)** - Tutorial writing guide
+For detailed setup, see the official Sphinx and ReadTheDocs documentation.

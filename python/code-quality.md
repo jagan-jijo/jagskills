@@ -1,3 +1,8 @@
+---
+name: code-quality
+description: "Use when writing or reviewing Python code: ruff lint/format setup, mypy config, type hint patterns, type aliases, and common anti-patterns to avoid."
+---
+
 # Python Code Quality
 
 ## Quick Reference
@@ -20,7 +25,7 @@ target-version = "py310"
 select = ["E", "W", "F", "I", "B", "C4", "UP"]
 ```
 
-For full configuration options, see the [Ruff documentation](https://docs.ruff Ruff).
+For full configuration options, see the [Ruff documentation](https://docs.astral.sh/ruff/).
 
 ## Ruff Select Codes
 
@@ -41,7 +46,7 @@ disallow_untyped_defs = true
 warn_return_any = true
 ```
 
-For strict settings and overrides, see the [mypy documentation](http://mypy.readthedocs.io).
+For strict settings and overrides, see the [mypy documentation](https://mypy.readthedocs.io).
 
 ## Type Hints Patterns
 

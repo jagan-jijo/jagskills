@@ -1,3 +1,8 @@
+---
+name: performance
+description: "Use when measuring or optimizing Python performance: pytest-benchmark regression gating in CI, cProfile/pyinstrument/line_profiler profiling, memray/tracemalloc memory analysis."
+---
+
 # Python Performance
 
 ## Benchmarking & Regression Testing
