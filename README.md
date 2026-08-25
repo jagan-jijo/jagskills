@@ -1,129 +1,128 @@
 # Jagskill: AI Coding Skills Framework
 
-A collection of pre-built skills that teach AI assistants (Copilot, Codex, opencode, Cursor, Windsurf) how to work on your Python projects the way you want.
+`jagskills` teaches your coding clients to work like one disciplined engineering system instead of a pile of unrelated prompts.
 
-Think of it as a **standardized workbench** for AI coding. Drop it in once, and every assistant follows the same disciplined patterns — no re-teaching needed.
+The core idea is simple: load a **master orchestrator** first, let it recover memory and project context, force it to clarify intent before coding, then have it write a short spec, create a TDD-first plan, and route work to the right specialist agents.
+Drop it in once, and every assistant follows the same disciplined patterns — no re-teaching needed.
+Build from realworld development methodologies and practices to teahc your coding agents on how to write clean, simple and maintainable code
 
----
+## Why Use It
 
-## Why You'll Want This
-
-| Problem | How This Helps |
-|---------|----------------|
-| AI assistants write inconsistent code | One framework — everyone follows the same conventions |
-| Forget to write tests? | Skills automatically trigger TDD workflow |
-| Bugs slip into production | Structured debugging and verification gates |
-| Team grows but quality drops | New members pick up conventions instantly |
-| Switching between assistants? | Same skills work across Copilot, opencode, Cursor, Windsurf |
+| Problem | What jagskills changes |
+|---------|------------------------|
+| AI assistants jump into code too early | The master orchestrator clarifies intent before implementation |
+| Sessions forget prior decisions and rules | Memory, prompt history, and durable notes are checked first |
+| Code quality drifts between tools | One shared workflow works across OpenCode, Codex CLI, Claude Code, Cursor, Windsurf, and Copilot-adjacent setups |
+| Testing gets skipped | TDD, verification, and review are part of the plan, not an afterthought |
+| Multi-agent work gets chaotic | The orchestrator owns scope, planning, dispatch, and review |
 
 **Bottom line:** Save time, reduce errors, and keep code consistent across your team and sessions.
 
----
 
-## Quick Start — 3 Minutes
+## Quick Start
 
-```bash
-# 1. Clone and copy into your project
-git clone https://github.com/jagan-jijo/jagskills.git /tmp/jagskills
-cp -r /tmp/jagskills /skills
-cp /tmp/jagskill .jagskill
-rm -rf /tmp/jagskills
+### One-Prompt Setup
 
-# 2. Customize once (.jagskill at project root)
-# Edit to match your project:
-#   - Directory structure
-#   - Python version & framework
-#   - Import style, naming, type hints
-#   - Error handling & testing conventions
-#   - Logging approach
+Paste this into your AI coding assistant at your project root — it fetches and sets up everything itself:
 
-# 3. Configure your AI assistant
-# Pick your platform (Copilot, opencode, Cursor, Windsurf — see ai-assistant-integration.md)
-# The setup takes ~5 minutes per assistant.
+```
+Set up the jagskills framework in this project.
 
-# 4. Start working
-# Ask for a feature, bug fix, or refactor —
-# assistants follow the workflow automatically.
+1. Fetch: if skills/common/master-orchestrator.md is missing, run
+   git clone https://github.com/jagan-jijo/jagskills.git ./skills && rm -rf ./skills/.git
+   If it already exists, refresh with: git -C ./skills pull --ff-only
+2. Read skills/common/ai-assistant-integration.md and follow its
+   "During setup" section exactly. Ask me: FULL setup (interview)
+   or DEFAULT setup (infer from repo, mark every assumption).
+3. Install the OpenCode agent team via skills/common/opencode-team-setup.md
+   (all agents incl. reviewer install by default; LSP enabled for review)
+   unless I explicitly decline part of it.
+4. Offer SigMap (.context/ maps) and Caveman token reduction per
+   skills/common/ai-mem.md and the README.
+5. Generate .jagskill, AGENTS.md, and the memory skeleton, then show me
+   everything generated and wait for my corrections before treating any
+   of it as trusted context.
+6. Run the validation checklist from opencode-team-setup.md and report
+   results in <=20 lines.
 ```
 
----
+### Or Set It Up Manually
+
+```bash
+# 1. Vendor the framework into your project
+git clone https://github.com/jagan-jijo/jagskills.git ./skills
+
+# 2. Remove the nested git repo if you are embedding it into another project
+rm -rf ./skills/.git
+
+# 3. Copy the project-conventions template to the repo root
+cp ./skills/jagskill ./.jagskill
+```
+
+Then:
+
+1. Edit `.jagskill` to match your real project structure, stack, naming, testing, and logging conventions.
+2. Create `AGENTS.md` using `skills/common/ai-assistant-integration.md`. Your assistant offers **full setup** (asks about your project) or **default setup** (inspects the repo, infers everything, marks assumptions for your review) — pick either.
+3. Start every non-trivial task with `skills/common/master-orchestrator.md`.
+4. If you use OpenCode subagents, install the team from `skills/common/opencode-team-setup.md`.
+5. Review what setup generated (`.jagskill`, `AGENTS.md`, `.context/`, `.memory/`) and correct it — your corrections become durable memory, and the system keeps learning and updating them as development grows.
+
+If you want to keep `jagskills` as its own synced checkout, keep its `.git/` folder outside the project repo and point `AGENTS.md` plus your client config at that real checkout path.
+
+## The Default Workflow
+
+For real engineering work, the expected flow is:
+
+```
+master orchestrator -> memory/LSP/context check -> clarify objective -> short spec -> approval -> TDD-first plan -> specialist execution -> verification -> review
+```
+
+The orchestrator is the entry point. Specialist agents are executors, not free-roaming architects.
 
 ## Built-In Workflows
 
-The framework includes proven patterns for common scenarios:
+| Scenario | Workflow |
+|----------|----------|
+| **New feature** | master orchestrator -> clarify -> design -> TDD -> implement -> verify -> review |
+| **Bug fix** | master orchestrator -> memory/context check -> debugging -> regression test -> fix -> verify -> review |
+| **Multi-step change** | master orchestrator -> plan -> route work to specialists -> integrate -> verify |
+| **Frontend work** | master orchestrator -> design direction -> frontend specialist -> visual verification |
 
-| Scenario | Workflow Triggered |
-|----------|-------------------|
-| **New feature** | brainstorming → design → TDD (tests first) → implement → verify → code review |
-| **Bug fix** | debugging (root cause) → regression test → fix → verify → code review |
-| **Multiple features** | Parallel agents handle independent features simultaneously → code review → integration |
 
 Each workflow is built into the skills — no need to remind your assistant each time.
 
----
+## Skills At A Glance
 
-## Skills at a Glance
+| Skill | What it does | When to use |
+|-------|--------------|-------------|
+| **Master Orchestrator** | Runs the repo-aware workflow contract | First for any non-trivial engineering task |
+| **Brainstorming** | Refines ideas into designs | When requirements or product shape are still fuzzy |
+| **TDD** | Enforces red/green/refactor | Before implementation code |
+| **Debugging** | Finds root cause before fixes | Bugs, test failures, unexpected behavior |
+| **Parallel Agents** | Orchestrator splits independent tasks across the specialist team | When facing multiple features — via `opencode-team-setup` + master orchestrator Phase 5 |
+| **Verification** | Requires evidence before success claims | Before claiming work is complete |
+| **Code Review** | Requests structured review | After major work, before merge |
+| **Frontend Dev** | UI components and pages (`javascript/frontend-development.md` + `frontend` specialist) | Building frontend interfaces |
+| **AI Memory** | Recovers `.memory/`, vector DB, and prompt history context | Before implementation planning |
+| **AI Integration** | Wires the framework into each client | During project setup |
 
-| Skill | What It Does | When to Use |
-|-------|-------------|-------------|
-| **Brainstorming** | Refine ideas into designs | Before any creative work |
-| **TDD** | Write failing tests first | Before implementation code |
-| **Debugging** | Root cause investigation | Bugs, test failures, unexpected behavior |
-| **Parallel Agents** | Handle 2+ independent tasks | When facing multiple features |
-| **Verification** | Evidence-before-claims gate | Before claiming work is complete |
-| **Code Review** | Structured peer review | After tasks, before merging |
-| **Frontend Dev** | UI components and pages | Building frontend interfaces |
-| **AI Integration** | Assistant configuration | Setting up AI assistants for a project |
+See `INDEX.md` for the full catalog.
 
-*(see INDEX.md for all 29 skills)*
+## Multi-Agent And Multi-Model
 
----
+The framework supports a specialist-agent setup, but the **master orchestrator stays in charge**.
 
-## Project Structure
+- `plan` is the primary orchestrator in OpenCode-style setups.
+- `python`, `build`, `frontend`, `tester`, `ops`, `researcher`, `reporter`, and `reviewer` are specialists — all installed by default, no per-agent permission prompts.
+- If the client supports per-agent model overrides, you can route stronger models to orchestration/review and faster models to research/reporting.
+- Only enable multi-model routing when the user or project configuration allows it.
 
-After setup, your project looks like this:
-
-```
-your-project/
-├── .jagskill           ← Your project's coding conventions (edit once)
-├── skills/             ← This framework folder
-│   ├── README.md
-│   ├── INDEX.md
-│   ├── jagskill        ← Master Python conventions
-│   ├── api-design.md
-│   ├── cli-development.md
-│   ├── code-quality.md
-│   ├── testing-strategy.md
-│   ├── gsap-skill.md
-│   ├── logging-skill.md
-│   └── ... (all 29 skills)
-├── .cursorrules        ← Cursor config (auto-generated)
-├── .windsurfrules      ← Windsurf config (auto-generated)
-├── .github/copilot-instructions.md  ← Copilot config
-└── ... (your source code)
-```
-
----
-
-## What You Get
-
-✅ **One-time setup, lifelong benefit** - Configure once, use across all sessions  
-✅ **AI assistants that just work** - Follow conventions without being told  
-✅ **Consistent code across team** - New members adopt patterns immediately  
-✅ **Reduced bugs** - TDD and verification built into every task  
-✅ **Switch assistants freely** - Same skills work across OpenCode, Codex CLI, Claude Code, Cursor, Windsurf
-✅ **29 skills organized** - Cover Python, frontend, testing, quality, memory, agents, and more  
-
----
 
 ## Need Help?
 
-- **Setup questions:** See `ai-assistant-integration.md` for platform-specific configs
-- **Skill references:** Check `INDEX.md` for all 13 skill categories
-- **Project conventions:** Edit `.jagskill` to match your codebase
-- **New to the framework?** Start with `brainstorming.md` and `test-driven-development.md`
+- Setup wiring: `common/ai-assistant-integration.md`
+- OpenCode team install: `common/opencode-team-setup.md`
+- Memory and LSP preflight: `common/ai-mem.md`
+- Skill catalog: `INDEX.md`
 
----
 
-*Framework: https://github.com/jagan-jijo/jagskills.git*  
-*License: MIT*

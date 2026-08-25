@@ -29,6 +29,19 @@ echo "path/to/file" >> .gitignore   # then ignore it so it doesn't come back
 
 Before committing an untrack, confirm with the user: (1) any compromised credentials were **rotated first** — history is public the moment it was pushed; (2) this is the correct file/path; (3) they want the commit.
 
+## Vendoring one repo inside another
+
+If you clone a helper repository like `jagskills` into another project and intend to commit its files as part of the parent repo, remove the nested `.git/` directory first.
+
+```bash
+git clone https://github.com/jagan-jijo/jagskills.git ./skills
+rm -rf ./skills/.git
+```
+
+Otherwise you end up with a separate repository embedded inside the parent checkout, which confuses status, excludes the vendored files from the parent repo history, and causes setup drift.
+
+Keep the nested `.git/` directory only if the inner checkout is intentionally a standalone repo you plan to sync separately.
+
 ## Audit what a repo actually tracks
 
 Don't trust `.gitignore` to tell you what's clean — read the index directly:

@@ -5,9 +5,12 @@ A comprehensive set of workflow skills for AI coding assistants (OpenCode, Codex
 ## Quick Start
 
 1. Copy this folder into your project as `skills/`
-2. Edit `.jagskill` with your project's actual conventions
-3. Generate `AGENTS.md` per `common/ai-assistant-integration.md` (universal anchor for OpenCode / Codex / Claude Code)
-4. Optional: invoke `opencode-team-setup` to install a multi-agent subagent team
+2. Remove `skills/.git/` if you vendored this repo into another repo
+3. Copy `skills/jagskill` to `./.jagskill`, then edit it with your project's actual conventions
+4. Generate `AGENTS.md` per `common/ai-assistant-integration.md`
+5. Start non-trivial work with `common/master-orchestrator.md`
+6. Optional: invoke `opencode-team-setup` to install a multi-agent subagent team
+7. Optional: ask about Caveman / SigMap for aggressive token reduction (`common/ai-mem.md`)
 
 ## Skills Overview
 
@@ -15,14 +18,15 @@ A comprehensive set of workflow skills for AI coding assistants (OpenCode, Codex
 
 | Skill | File | When to Use |
 |-------|------|-------------|
+| **Master Orchestrator** | `master-orchestrator.md` | First for any non-trivial engineering task |
 | **Brainstorming** | `brainstorming.md` | Before ANY creative work — refine ideas into designs |
 | **TDD** | `test-driven-development.md` | Before writing ANY implementation code — RED-GREEN-REFACTOR |
 | **Debugging** | `debugging.md` | Bugs/test failures/unexpected behavior — root cause before fixes |
 | **Verification** | `python/verification.md` | Before claiming work is complete — evidence or it didn't happen |
 | **Code Review** | `code-review.md` | After completing tasks, before merging |
 | **AI Integration** | `ai-assistant-integration.md` | AGENTS.md anchor + per-harness wiring (OpenCode, Codex, Claude) |
-| **OpenCode Team Setup** | `opencode-team-setup.md` | Installs plan/build/python/frontend/researcher/webbot/tester/ops/reporter subagents |
-| **AI Memory** | `ai-mem.md` | Obsidian-style project memory under `.memory/`, vector DB, prompt history |
+| **OpenCode Team Setup** | `opencode-team-setup.md` | Installs plan + build/python/frontend/researcher/webbot/tester/ops/reporter/reviewer by default, LSP-enabled review subagents |
+| **AI Memory** | `ai-mem.md` | Obsidian-style memory under `.memory/`, vector DB, prompt history, LSP preflight, SigMap grounding |
 | **Backend Architecture** | `backend-architecture.md` | Where code belongs in layered FastAPI services |
 | **Git Hygiene** | `git-hygiene.md` | Secrets/artifacts in repos: prevent, detect, remediate |
 | **GitHub Actions** | `github-actions.md` | Cut CI minutes/wall-clock without losing coverage |
@@ -62,17 +66,17 @@ A comprehensive set of workflow skills for AI coding assistants (OpenCode, Codex
 
 ### Feature Development
 ```text
-brainstorming → design doc → TDD (per component) → verification → code review
+master orchestrator → memory/context check → design doc → TDD (per component) → verification → code review
 ```
 
 ### Bug Fix
 ```text
-debugging (root cause) → TDD (regression test) → fix → verification → code review
+master orchestrator → debugging (root cause) → TDD (regression test) → fix → verification → code review
 ```
 
 ### Multi-Agent Sprint (OpenCode team installed)
 ```text
-plan routes tasks → researcher/webbot inspect → python/build/frontend implement
+plan master-orchestrator routes tasks → researcher/webbot inspect → python/build/frontend implement
 → tester verifies → ops checks runtime → reporter records context
 ```
 
@@ -81,7 +85,7 @@ plan routes tasks → researcher/webbot inspect → python/build/frontend implem
 Assistants discover skills by:
 1. Reading `AGENTS.md` at the project root (all major harnesses)
 2. Matching YAML frontmatter `description` triggers (OpenCode, Claude Code native)
-3. Loading relevant skills based on the current task
+3. Loading `master-orchestrator.md` first for non-trivial tasks, then loading role-specific skills based on the current task
 
 ## Extending
 
