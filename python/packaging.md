@@ -7,22 +7,25 @@ description: "Use when packaging or publishing a Python package: pyproject.toml 
 
 ## pyproject.toml Essentials
 
+Every `{{...}}` token below is a required generation placeholder. Replace it from
+the project's tested compatibility policy and fail validation if any remain.
+
 ```toml
 [build-system]
-requires = ["setuptools>=61.0", "wheel"]
+requires = ["setuptools{{SETUPTOOLS_CONSTRAINT}}", "wheel{{WHEEL_CONSTRAINT}}"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "my-package"
-version = "1.0.0"
+version = "{{PACKAGE_VERSION}}"
 description = "Short description"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = "{{PYTHON_REQUIREMENT}}"
 license = {text = "MIT"}
 dependencies = []
 
 [project.optional-dependencies]
-dev = ["pytest>=7.0", "ruff>=0.1", "mypy>=1.0"]
+dev = ["pytest{{PYTEST_CONSTRAINT}}", "ruff{{RUFF_CONSTRAINT}}", "mypy{{MYPY_CONSTRAINT}}"]
 
 [project.urls]
 Homepage = "https://github.com/user/package"
@@ -53,16 +56,13 @@ uvx twine upload dist/*                        # Production
 
 ## Dependency Best Practices
 
+For libraries, declare only compatibility ranges verified by the project; do not
+copy exact application-lock pins into package metadata. Keep optional dependencies
+feature-based:
+
 ```toml
-# DO: Minimum versions
-dependencies = ["requests>=2.28", "click>=8.0"]
-
-# DON'T: Exact pins (locks users)
-dependencies = ["requests==2.28.1"]
-
-# DO: Optional for features
 [project.optional-dependencies]
-cli = ["click>=8.0"]
+cli = ["click{{CLICK_CONSTRAINT}}"]
 ```
 
 ## Including Package Data

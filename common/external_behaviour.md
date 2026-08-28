@@ -24,8 +24,8 @@ library version, the same argument spelling.
 uv run --no-project --with somelib python -c "import somelib; print(somelib.Thing())"
 
 # The exact URL, including the collection-vs-item distinction
-curl -s -o /dev/null -w '%{http_code}\n' https://api.example.com/v1/things
-curl -s -o /dev/null -w '%{http_code}\n' https://api.example.com/v1/things/1
+curl -s -o /dev/null -w '%{http_code}\n' https://api.example.com/things
+curl -s -o /dev/null -w '%{http_code}\n' https://api.example.com/things/example-id
 
 # What a build backend actually put in the artifact
 uv build && unzip -l dist/*.whl
@@ -57,17 +57,18 @@ parameter list. Read the bytes that leave the process:
 # Probe: intercept the transport and print the outbound request, then stop.
 import requests
 
-sent = {}
-def spy(self, method, url, **kw):
-    sent["url"], sent["params"] = url, kw.get("params")
+captured_request = {}
+def capture_request(self, method, url, **keyword_arguments):
+    captured_request["url"] = url
+    captured_request["params"] = keyword_arguments.get("params")
     raise RuntimeError("probe: request intercepted")
 
-requests.Session.request = spy
+requests.Session.request = capture_request
 try:
     client.favorites(id_=12345)          # the call you were about to ship
 except RuntimeError:
     pass
-print(sent)      # {'url': '.../favorites/list.json', 'params': {'id_': 12345}}
+print(captured_request)  # {'url': '.../favorites/list.json', 'params': {'id_': 12345}}
 ```
 
 **⚠️ User confirmation required before sending data outside**

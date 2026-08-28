@@ -5,6 +5,9 @@ description: "Use when setting up a Python project's CI and tooling: GitHub Acti
 
 # Python Project Setup
 
+Every `<...>` token below is a required project-derived placeholder. Replace all
+of them and make configuration validation fail if any remain unresolved.
+
 ## GitHub Actions CI
 
 ```yaml
@@ -22,13 +25,13 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.10", "3.11", "3.12"]
+        python-version: ["<minimum-supported>", "<latest-supported>"]
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@<pinned-ref>
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v5
+        uses: astral-sh/setup-uv@<pinned-ref>
 
       - name: Set up Python ${{ matrix.python-version }}
         run: uv python install ${{ matrix.python-version }}
@@ -59,7 +62,7 @@ Identical local and CI *commands* still aren't reproducible if CI installs the t
 
 ### Tox: make missing-interpreter behavior explicit
 
-A tox envlist does not install those Python versions. If the runner provides only Python 3.12 while tox declares `py310,py311,py312`, the result depends on tox's missing-interpreter policy — and relying on its current default makes unrelated tool upgrades capable of breaking CI.
+A tox envlist does not install its declared Python versions. If the runner provides only one interpreter while tox declares several environments, the result depends on tox's missing-interpreter policy — and relying on its current default makes unrelated tool upgrades capable of breaking CI.
 
 Choose one owner for the version matrix:
 
@@ -70,7 +73,7 @@ Choose one owner for the version matrix:
 ```ini
 # tox.ini, or legacy_tox_ini in pyproject.toml
 [tox]
-envlist = py310,py311,py312
+envlist = <supported-environments>
 skip_missing_interpreters = true
 ```
 
@@ -84,7 +87,7 @@ Rule of thumb: pin every tool that gates the build (linter, formatter, type chec
 # .pre-commit-config.yaml
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v4.5.0
+    rev: <pinned-ref>
     hooks:
       - id: trailing-whitespace
       - id: end-of-file-fixer
@@ -93,14 +96,14 @@ repos:
       - id: check-merge-conflict
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.1.9
+    rev: <pinned-ref>
     hooks:
       - id: ruff
         args: [--fix]
       - id: ruff-format
 
   - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: v1.8.0
+    rev: <pinned-ref>
     hooks:
       - id: mypy
         additional_dependencies: []

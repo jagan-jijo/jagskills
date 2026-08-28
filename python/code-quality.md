@@ -14,12 +14,13 @@ description: "Use when writing or reviewing Python code: ruff lint/format setup,
 
 ## Ruff Configuration
 
-Minimal config in pyproject.toml:
+Minimal config in pyproject.toml. Replace target placeholders with values derived
+from the project's declared runtime support:
 
 ```toml
 [tool.ruff]
 line-length = 88
-target-version = "py310"
+target-version = "<project-python-target>"
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "B", "C4", "UP"]
@@ -41,7 +42,7 @@ For full configuration options, see the [Ruff documentation](https://docs.astral
 
 ```toml
 [tool.mypy]
-python_version = "3.10"
+python_version = "<project-python-version>"
 disallow_untyped_defs = true
 warn_return_any = true
 ```

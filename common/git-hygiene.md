@@ -103,14 +103,17 @@ printf '%s\n' '.DS_Store' '*.swp' 'todo.db' '*.profraw' >> ~/.gitignore_global
 
 Block secrets at commit time with a pre-commit hook so they never reach history:
 
+Replace each `<pinned-ref>` with the project's reviewed hook reference and reject
+the configuration if a placeholder remains.
+
 ```yaml
 # .pre-commit-config.yaml
 repos:
   - repo: https://github.com/gitleaks/gitleaks
-    rev: v8.18.0
+    rev: <pinned-ref>
     hooks: [{id: gitleaks}]
   - repo: https://github.com/Yelp/detect-secrets
-    rev: v1.5.0
+    rev: <pinned-ref>
     hooks: [{id: detect-secrets, args: ["--baseline", ".secrets.baseline"]}]
 ```
 

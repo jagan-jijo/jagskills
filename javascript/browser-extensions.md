@@ -1,12 +1,12 @@
 ---
 name: building-browser-extensions
-description: Builds and tests Manifest V3 browser extensions — service-worker message channels that survive teardown, chrome.storage read-modify-write safety, settings validation in the popup, and a Jest chrome mock that can actually fail. Use when writing or reviewing a background service worker, a popup that reads/writes chrome.storage, an extension's Jest suite, or debugging an extension whose UI silently stops responding.
+description: Builds and tests service-worker-based browser extensions — message channels that survive teardown, chrome.storage read-modify-write safety, settings validation in the popup, and a Jest chrome mock that can actually fail. Use when writing or reviewing a background service worker, a popup that reads/writes chrome.storage, an extension's Jest suite, or debugging an extension whose UI silently stops responding.
 ---
 
-# Manifest V3 Extensions
+# Service-Worker Browser Extensions
 
-An MV3 background script is not a long-lived page — it is a service worker the
-browser tears down whenever it looks idle. Almost every bug below is the same
+A service-worker background script is not a long-lived page — the browser can
+tear it down whenever it looks idle. Almost every bug below is the same
 bug in different clothes: **work that was started but never awaited, or state
 that was written from a stale snapshot.** Both fail silently. There is no crash,
 no console error in front of the user — just a setting that reverts, a button
@@ -18,13 +18,13 @@ A fire-and-forget `chrome.storage.local.set` can be killed with the worker. If a
 message handler's caller depends on that write, the write must complete *before*
 the response is sent.
 
-MV3's `onMessage` closes the reply channel as soon as the listener returns unless
-it returns literal `true`:
+With the callback-style `chrome.runtime.onMessage` API shown below, the reply
+channel closes when the listener returns unless it returns literal `true`:
 
 ```js
-chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
-  if (msg.action === 'triggerAction') {
-    doWork()                                  // resolves only after its writes land
+chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+  if (message.action === 'refreshSettings') {
+    refreshSettings()                         // resolves only after its writes land
       .then(() => sendResponse({ success: true }))
       .catch((error) => sendResponse({ success: false, error: String(error) }));
     return true;                              // REQUIRED: keeps the channel open
@@ -36,17 +36,17 @@ Then let the caller **await the response** instead of guessing at a delay:
 
 ```js
 // BAD — a race dressed up as a fix. Slow worker: stale read. Fast worker: wasted 500ms.
-chrome.runtime.sendMessage({ action: 'triggerAction' });
-setTimeout(loadFromStorage, 500);
+chrome.runtime.sendMessage({ action: 'refreshSettings' });
+setTimeout(loadSettingsFromStorage, 500);
 
 // GOOD — the response is the signal that the write is durable.
-const res = await chrome.runtime.sendMessage({ action: 'triggerAction' });
-if (!res?.success) return showRetryState(res?.error);
-await loadFromStorage();
+const response = await chrome.runtime.sendMessage({ action: 'refreshSettings' });
+if (!response?.success) return showRetryState(response?.error);
+await loadSettingsFromStorage();
 ```
 
-Treat a missing or falsy response as failure, not success — a torn-down worker
-resolves `sendMessage` with `undefined`. The same rule covers any awaited
+Treat a missing or falsy response as failure, not success for this acknowledged
+callback flow. The same rule covers any awaited
 teardown work behind an acknowledgement: if the handler reschedules an alarm,
 `await` the `clear`/`create` pair before responding, or the caller refreshes its
 UI from state that has not been rebuilt yet.
@@ -140,10 +140,10 @@ Out-of-range values are stored verbatim and can make an active-hours predicate
 true for every hour of the day.
 
 ```js
-function readHour(input, name) {
-  const n = Number.parseInt(input.value, 10);
-  if (!Number.isInteger(n) || n < 0 || n > 23) throw new ValidationError(name);
-  return n;
+function readHour(input, fieldName) {
+  const hour = Number.parseInt(input.value, 10);
+  if (!Number.isInteger(hour) || hour < 0 || hour > 23) throw new ValidationError(fieldName);
+  return hour;
 }
 ```
 
@@ -249,7 +249,7 @@ fixing anything.
 ## Checklist
 
 ```
-MV3 extension health:
+Service-worker extension health:
 - [ ] every onMessage handler that responds asynchronously returns true and replies on both paths
 - [ ] callers await the response; no setTimeout used to "wait for" a write
 - [ ] a missing/falsy sendMessage response is treated as failure

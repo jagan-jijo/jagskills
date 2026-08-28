@@ -146,7 +146,7 @@ Delegated agents should consume the orchestrator's recovered context by default 
 
 ## Vector Database Schema
 
-Local libSQL DB at `<project-root>/.memory/vector_db.sqlite`. Vector search runs directly in libSQL via DiskANN (`vector_top_k`); inserts update the index automatically — no manual re-indexing.
+Local libSQL DB at `<project-root>/.memory/vector_db.sqlite`. Vector search runs directly in libSQL via DiskANN (`vector_top_k`); inserts update the index automatically — no manual re-indexing. Replace `{{EMBEDDING_DIMENSIONS}}` from the configured model and reject the schema if the token remains unresolved.
 
 ```sql
 LOAD 'vector';
@@ -155,7 +155,7 @@ CREATE TABLE IF NOT EXISTS memories (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     prompt_text TEXT NOT NULL,
     response_summary TEXT,
-    embedding VECTOR(768),
+    embedding VECTOR({{EMBEDDING_DIMENSIONS}}),
     model_provider TEXT,
     model_name TEXT,
     timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -180,7 +180,7 @@ Search: `vector_top_k(embedding, k)` returns top-k nearest; add a radius argumen
 
 ### Embedding models
 
-Selectable per project, all local: `all-minilm:336m`, `mxbai-embed-large`, `nomic-embed-text`, `bge-small-en`, `bge-large-en-v1.5`, `gte-small`, `gte-large`, `qwen-embedding`, `snowflake-arctic-embed`.
+Choose an embedding model per project. Record the configured provider, model identifier, dimensions, and local-or-remote constraint in project configuration rather than hardcoding a framework-wide choice.
 
 ### Provider requirements
 
@@ -191,14 +191,14 @@ Auto-capture and profile learning need a provider that returns structured/tool-c
 Every interaction MUST be logged to `<project-root>/prompt_history.md`:
 
 ```markdown
-## [2024-01-15 10:30:12] Session: abc123 | Model: openai/gpt-4o
+## [2024-01-15 10:30:12] Session: abc123 | Model: <provider>/<model>
 
 **User Query:** "Implement user authentication"
 **AI Response Summary:** Added JWT auth with refresh tokens
 **Tokens:** 128 in / 256 out
 **Memory Tags:** #auth #security #jwt
 **Relevance Score:** 0.92
-**Audit Notes:** User previously asked about OAuth2 (2024-01-10)
+**Audit Notes:** User previously asked about the configured authentication protocol (2024-01-10)
 ```
 
 Required per entry: exact query text, timestamp/session, provider + model name, token usage, response summary (what was actually done), embedding status, tags, relevance score.

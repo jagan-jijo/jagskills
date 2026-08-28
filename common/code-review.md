@@ -28,25 +28,24 @@ Catch issues before they cascade. The reviewer receives precisely crafted contex
 ### Architecture & Design
 - [ ] Follows project's layer separation
 - [ ] No circular imports
-- [ ] Service classes accept dependencies via constructor injection
+- [ ] Dependency flow matches the project's established architecture
 - [ ] Follows `.jagskill` conventions
 
 ### Error Handling
 - [ ] All external calls have error handling
-- [ ] Exception blocks use `logger.exception()` with traceback
+- [ ] Handled exceptions retain useful context; unexpected failures are not hidden
 - [ ] No bare `except:` blocks
-- [ ] Return safe defaults on recoverable errors
+- [ ] Fallback values are returned only when the public contract defines them
 
 ### Logging
-- [ ] Logger created via the project's logging utility (see `.jagskill`)
-- [ ] Logger is first parameter in service class constructors
+- [ ] Logging uses the project's existing configuration and naming conventions
 - [ ] No `print()` statements in production code
 - [ ] Log levels used appropriately (debug/info/warning/error/critical)
 
 ### Security
 - [ ] No hardcoded secrets, API keys, or passwords
 - [ ] Secrets loaded from environment variables or secrets manager
-- [ ] Input validated (Pydantic, dataclass, or schema validation)
+- [ ] Input validated with the project's established validation mechanism
 - [ ] Auth middleware applied where needed
 - [ ] No SQL injection (parameterized queries)
 - [ ] No command injection (avoid `os.system()`, `subprocess(shell=True)`)
@@ -54,14 +53,14 @@ Catch issues before they cascade. The reviewer receives precisely crafted contex
 ### Testing
 - [ ] All new code has corresponding tests
 - [ ] Tests follow RED-GREEN-REFACTOR (watched fail first)
-- [ ] Tests use parametrize for edge cases
-- [ ] External APIs mocked
-- [ ] Database mocked or uses test fixtures
+- [ ] Edge cases use the repository's data-driven test pattern where useful
+- [ ] Unit tests isolate external systems; integration tests use controlled dependencies
+- [ ] External data stores are isolated with the repository's test fixtures or fakes
 - [ ] Both happy path AND error path tested
 
 ### Code Style
 - [ ] Follows `.jagskill` conventions
-- [ ] Type hints on all public functions
+- [ ] Type usage matches the repository's declared typing policy
 - [ ] Imports grouped: stdlib / third-party / local
 - [ ] No unused imports or variables
 - [ ] No commented-out code

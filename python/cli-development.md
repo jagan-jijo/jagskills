@@ -23,9 +23,10 @@ Typer sits on Click's runtime so `typer.Context` exposes Click's context/objects
 
 ```python
 import click
+from my_package import __version__
 
 @click.group()
-@click.version_option(version='1.0.0')
+@click.version_option(version=__version__)
 def cli():
     """My CLI tool."""
 
@@ -81,9 +82,9 @@ Arguments are positional and required by default. Options are named flags. Prefe
 
 ```python
 @cli.command()
-@click.argument('src')                                   # required positional
-@click.argument('dst', required=False)                   # optional positional
-@click.argument('files', nargs=-1)                       # variadic -> tuple
+@click.argument('source_path')                           # required positional
+@click.argument('destination_path', required=False)      # optional positional
+@click.argument('input_files', nargs=-1)                 # variadic -> tuple
 @click.option('--count', '-c', default=1, type=int, show_default=True)
 @click.option('--name', '-n', multiple=True)             # repeatable -> tuple
 @click.option('--force/--no-force', default=False)       # boolean flag pair
@@ -91,7 +92,7 @@ Arguments are positional and required by default. Options are named flags. Prefe
 @click.option('--mode', type=click.Choice(['fast', 'safe']), default='safe')
 @click.option('--password', prompt=True, hide_input=True)
 @click.option('--token', envvar='MYCLI_TOKEN')           # falls back to env var
-def run(src, dst, files, count, name, force, verbose, mode, password, token):
+def run(source_path, destination_path, input_files, count, name, force, verbose, mode, password, token):
     ...
 ```
 
@@ -101,12 +102,12 @@ Useful types: `click.Path(exists=True, dir_okay=False)`, `click.File('r')`, `cli
 # Reject bad input via framework errors — exit codes and stderr handled automatically
 if count < 1:
     raise click.BadParameter('must be >= 1', param_hint='--count')
-raise click.UsageError('src and dst must differ')
+raise click.UsageError('source and destination paths must differ')
 ```
 
 ### Shared State with Context
 
-`click.Context` carries state between a group and its subcommands. Use `ctx.obj` for a shared object; `ensure_object` initializes it lazily.
+`click.Context` carries state between a group and its subcommands. Use `context.obj` for a shared object; `ensure_object` initializes it lazily.
 
 ```python
 class State:
@@ -116,14 +117,14 @@ class State:
 @click.group()
 @click.option('--verbose', '-v', is_flag=True)
 @click.pass_context
-def cli(ctx, verbose):
-    ctx.ensure_object(State)
-    ctx.obj.verbose = verbose
+def cli(context, verbose):
+    context.ensure_object(State)
+    context.obj.verbose = verbose
 
 @cli.command()
 @click.pass_context
-def status(ctx):
-    if ctx.obj.verbose:
+def status(context):
+    if context.obj.verbose:
         click.echo('verbose on')
 ```
 
@@ -138,7 +139,7 @@ def status(state):
     click.echo(state.verbose)
 ```
 
-Other context uses: `ctx.invoke(other_cmd, arg=1)`, `ctx.exit(2)`, `ctx.get_help()`, `ctx.abort()`.
+Other context uses: `context.invoke(other_command, argument_value=1)`, `context.exit(2)`, `context.get_help()`, `context.abort()`.
 
 ### Prompts
 
@@ -408,13 +409,16 @@ Same `exit_code`, `output`, `exception` fields as Click's runner. Pass `mix_stde
 
 ## Entry Point (pyproject.toml)
 
+Replace constraint tokens from the project's tested compatibility policy; do not
+ship unresolved template tokens.
+
 ```toml
 [project.scripts]
 mycli = "my_package.cli:cli"    # Click: the group object
 # mycli = "my_package.cli:app"  # Typer: the Typer() instance
 
 [project.optional-dependencies]
-cli = ["click>=8.0"]            # or ["typer>=0.9"]
+cli = ["click{{CLICK_CONSTRAINT}}"]  # or ["typer{{TYPER_CONSTRAINT}}"]
 ```
 
 ---

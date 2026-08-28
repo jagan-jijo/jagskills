@@ -50,12 +50,12 @@ def test_encode_valid_input():
 ```python
 import pytest
 
-@pytest.mark.parametrize("lat,lon,expected", [
+@pytest.mark.parametrize("latitude,longitude,expected", [
     (37.7749, -74.01, "9q8yy"),
     (40.7128, -74.0060, "dr5ru"),
 ])
-def test_known_values(lat, lon, expected):
-    assert encode(lat, lon, precision=5) == expected
+def test_known_values(latitude, longitude, expected):
+    assert encode(latitude, longitude, precision=5) == expected
 ```
 
 **Fixtures:**

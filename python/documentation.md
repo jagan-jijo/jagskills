@@ -52,12 +52,15 @@ html_theme = 'furo'
 
 ## pyproject.toml Dependencies
 
+The constraint tokens are required placeholders. Replace them from the project's
+tested support policy and reject unresolved tokens before commit.
+
 ```toml
 [project.optional-dependencies]
 docs = [
-    "sphinx>=7.0",
-    "furo>=2024.0",
-    "myst-parser>=2.0",
+    "sphinx{{SPHINX_CONSTRAINT}}",
+    "furo{{FURO_CONSTRAINT}}",
+    "myst-parser{{MYST_PARSER_CONSTRAINT}}",
 ]
 ```
 
@@ -86,12 +89,15 @@ Full docs at [package.readthedocs.io](https://package.readthedocs.io/)
 
 ## ReadTheDocs (.readthedocs.yaml)
 
+Replace these placeholders with values supported by the project and current
+ReadTheDocs documentation:
+
 ```yaml
-version: 2
+version: <config-schema>
 build:
-  os: ubuntu-22.04
+  os: <runner-image>
   tools:
-    python: "3.11"
+    python: "<python-version>"
   sphinx:
     configuration: docs/conf.py
 python:

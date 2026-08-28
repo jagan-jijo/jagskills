@@ -21,7 +21,8 @@ Write code before the test? Delete it. Start over.
 
 ## Framework Pattern (EDIT for your project)
 
-This project uses **pytest** with these conventions:
+The example below uses **pytest**. Replace these conventions with the repository's
+declared test runner and established test style:
 - Class-based test organization: `class Test{ModuleName}:`
 - Async tests: `@pytest.mark.asyncio` + `pytest-asyncio`
 - Parametrized tests: `@pytest.mark.parametrize`
@@ -32,37 +33,31 @@ This project uses **pytest** with these conventions:
 ## RED - Write Failing Test
 
 ```python
-class TestFeatureExtraction:
-    def test_extract_ip_from_text(self):
-        data = {"description": "Connection from 192.168.1.1"}
-        result, error = extractor.extract(data)
-        assert error is None
-        assert any(i["type"] == "ip" and i["value"] == "192.168.1.1" for i in result)
+class TestTextNormalization:
+    def test_collapses_repeated_spaces(self):
+        result = normalize_text("one   two")
+        assert result == "one two"
 ```
 
 ## Verify RED - Watch It Fail
 
 ```bash
-pytest tests/test_feature.py::TestFeatureExtraction::test_extract_ip_from_text -v
+pytest tests/test_text.py::TestTextNormalization::test_collapses_repeated_spaces -v
 ```
 
-Expected: FAIL — either `extractor` not defined or function not yet implemented.
+Expected: FAIL — `normalize_text` is not defined yet.
 
 ## GREEN - Write Minimal Code
 
 ```python
-class Extractor:
-    def extract(self, data):
-        import re
-        ip_pattern = r'\b(?:\d{1,3}\.){3}\d{1,3}\b'
-        matches = re.findall(ip_pattern, data.get("description", ""))
-        return [{"type": "ip", "value": m} for m in matches], None
+def normalize_text(value: str) -> str:
+    return " ".join(value.split())
 ```
 
 ## Verify GREEN
 
 ```bash
-pytest tests/test_feature.py::TestFeatureExtraction::test_extract_ip_from_text -v
+pytest tests/test_text.py::TestTextNormalization::test_collapses_repeated_spaces -v
 ```
 
 Expected: PASS

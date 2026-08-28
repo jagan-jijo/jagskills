@@ -16,12 +16,12 @@ The shape is universal: a declared list of inputs, a copy loop, a friendly
 warning when one is missing.
 
 ```js
-for (const f of DIST_FILES) {
-  if (!fs.existsSync(f)) {
-    console.warn(`Warning: ${f} not found, skipping`);   // build "succeeds"
+for (const sourceFile of DIST_FILES) {
+  if (!fs.existsSync(sourceFile)) {
+    console.warn(`Warning: ${sourceFile} not found, skipping`);   // build "succeeds"
     continue;
   }
-  fs.copyFileSync(f, path.join("dist", f));
+  fs.copyFileSync(sourceFile, path.join("dist", sourceFile));
 }
 ```
 
@@ -91,7 +91,8 @@ or linter says a word.
   (native toolchain vs. container image), so the check is runnable locally too.
 
 ```bash
-npx -y esbuild@0.24.2 src/app.jsx --jsx=transform --minify --outfile=/tmp/app.js
+: "${ESBUILD_VERSION:?Set ESBUILD_VERSION from the project's approved tool pin}"
+npx -y "esbuild@${ESBUILD_VERSION}" src/app.jsx --jsx=transform --minify --outfile=/tmp/app.js
 diff /tmp/app.js web/app.js
 ```
 
@@ -120,7 +121,7 @@ VERSION=$(jq -r .version package.json)
 
 Then pin it with a test: the version the build script extracts must equal the
 version declared in the project manifest. Without that, the failure mode is a
-release tagged `v1.4.0` whose artifact reports `1.3.2`, and nothing in the
+release tag whose artifact reports a different version, and nothing in the
 pipeline disagrees.
 
 ## Verify the artifact, then publish — in that order, in that job

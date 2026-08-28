@@ -40,18 +40,26 @@ source, so the Linux job just checks out and runs them — no toolchain build.
 SwiftLint and SwiftFormat both ship self-contained prebuilt Linux binaries, so
 "Swift means macOS" is a myth for the linting half of the pipeline:
 
+Replace every `<pinned-ref>` before using these workflow fragments. CI validation
+must reject unresolved placeholders.
+
 ```yaml
   lint:
     runs-on: ubuntu-latest        # 1x, not 10x
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@<pinned-ref>
       - name: Install SwiftLint & SwiftFormat (Linux)
+        env:
+          SWIFTLINT_RELEASE: ${{ vars.SWIFTLINT_RELEASE }}
+          SWIFTFORMAT_RELEASE: ${{ vars.SWIFTFORMAT_RELEASE }}
         run: |
           set -euxo pipefail
-          curl -fsSL -o /tmp/sl.zip https://github.com/realm/SwiftLint/releases/download/0.65.0/swiftlint_linux_amd64.zip
+          : "${SWIFTLINT_RELEASE:?Configure the project SwiftLint release}"
+          : "${SWIFTFORMAT_RELEASE:?Configure the project SwiftFormat release}"
+          curl -fsSL -o /tmp/sl.zip "https://github.com/realm/SwiftLint/releases/download/${SWIFTLINT_RELEASE}/swiftlint_linux_amd64.zip"
           unzip -oq /tmp/sl.zip -d /tmp/sl
           sudo install -m0755 /tmp/sl/swiftlint-static /usr/local/bin/swiftlint
-          curl -fsSL -o /tmp/sf.zip https://github.com/nicklockwood/SwiftFormat/releases/download/0.62.1/swiftformat_linux.zip
+          curl -fsSL -o /tmp/sf.zip "https://github.com/nicklockwood/SwiftFormat/releases/download/${SWIFTFORMAT_RELEASE}/swiftformat_linux.zip"
           unzip -oq /tmp/sf.zip -d /tmp/sf
           sudo install -m0755 /tmp/sf/swiftformat_linux /usr/local/bin/swiftformat
       - run: swiftlint lint
@@ -140,29 +148,29 @@ Most `setup-*` actions have caching built in — prefer it over hand-rolled
 
 ```yaml
 # Python (uv)
-- uses: astral-sh/setup-uv@v6
+- uses: astral-sh/setup-uv@<pinned-ref>
   with:
     enable-cache: true
     cache-dependency-glob: "uv.lock"
 
 # Python (pip)
-- uses: actions/setup-python@v5
-  with: { python-version: '3.12', cache: 'pip' }
+- uses: actions/setup-python@<pinned-ref>
+  with: { python-version: '<project-python-version>', cache: 'pip' }
 
 # Node
-- uses: actions/setup-node@v4
-  with: { node-version: '20', cache: 'npm' }
+- uses: actions/setup-node@<pinned-ref>
+  with: { node-version: '<project-node-version>', cache: 'npm' }
 
 # Go
-- uses: actions/setup-go@v5
-  with: { go-version: '1.22', cache: true }   # caches modules + build cache
+- uses: actions/setup-go@<pinned-ref>
+  with: { go-version: '<project-go-version>', cache: true }   # caches modules + build cache
 ```
 
 For ecosystems without built-in caching, use `actions/cache` directly:
 
 ```yaml
 # Rust (cargo registry + build)
-- uses: actions/cache@v4
+- uses: actions/cache@<pinned-ref>
   with:
     path: |
       ~/.cargo/registry
@@ -172,7 +180,7 @@ For ecosystems without built-in caching, use `actions/cache` directly:
     restore-keys: ${{ runner.os }}-cargo-
 
 # SwiftPM (build + package repository cache)
-- uses: actions/cache@v4
+- uses: actions/cache@<pinned-ref>
   with:
     path: |
       .build
@@ -181,7 +189,7 @@ For ecosystems without built-in caching, use `actions/cache` directly:
     restore-keys: ${{ runner.os }}-spm-
 
 # Docker layers (buildx / build-push-action)
-- uses: docker/build-push-action@v6
+- uses: docker/build-push-action@<pinned-ref>
   with:
     cache-from: type=gha
     cache-to: type=gha,mode=max
@@ -204,9 +212,9 @@ Two speed wins on macOS runners specifically:
 
 ## Matrix discipline
 
-A matrix multiplies job count: `os: [ubuntu, macos, windows] × python: [3.10, 3.11,
-3.12, 3.13]` is **12 jobs per run**, and the macOS/Windows cells carry the 10x/2x
-multipliers. Test broadly, but deliberately:
+A matrix multiplies job count: `os: [ubuntu, macos, windows] × python:
+[minimum-supported, latest-supported]` runs every combination, and the
+macOS/Windows cells carry higher billing multipliers. Test broadly, but deliberately:
 
 - Run the **full matrix** on `main` / nightly, and a **minimal matrix** (one OS,
   min+max version) on PRs. `if: github.event_name == 'push'` gates the expensive

@@ -28,8 +28,8 @@
 # │   ├── core/                     # Core domain logic & orchestration
 # │   │   ├── orchestrator.py       # Main workflow orchestrator
 # │   │   ├── domain_model.py       # Domain entities & value objects
-# │   │   ├── service_a.py          # Core service A
-# │   │   └── service_b.py          # Core service B
+# │   │   ├── validation.py         # Domain validation rules
+# │   │   └── calculation.py        # Domain calculations
 # │   ├── services/                 # External service adapters & business logic
 # │   │   ├── api_client.py         # External API client
 # │   │   ├── queue_service.py      # Queue/worker management
@@ -37,9 +37,9 @@
 # │   ├── common/                   # Shared utilities & app lifecycle
 # │   │   ├── app.py                # Application factory
 # │   │   ├── config.py             # Configuration loader
-# │   │   ├── log_utils.py          # Logging setup & handlers
+# │   │   ├── logging_config.py      # Logging setup & handlers
 # │   │   ├── middleware.py         # HTTP middleware
-# │   │   ├── models.py             # Pydantic/serialization models
+# │   │   ├── models.py             # Validation/serialization models
 # │   │   ├── secrets.py            # Secrets management
 # │   │   └── errors.py             # Error types & handlers
 # │   └── frontend/                 # OpenAPI / frontend schema (if applicable)
@@ -97,38 +97,26 @@
 # 2c. IMPORTS (strict ordering)
 # -----------------------------
 #   Group 1: Standard library (import os, from datetime import datetime)
-#   Group 2: Third-party packages (import pandas as pd, from fastapi import FastAPI)
-#   Group 3: Local application imports (from common import config, from core.service import Service)
+#   Group 2: Third-party packages (from dependency import ExternalClient)
+#   Group 3: Local application imports (from project.config import settings)
 #   Each group separated by a blank line. Within groups, sort alphabetically.
 #
 # 2d. TYPE HINTS
 # --------------
-#   Use Python 3.10+ type hints everywhere (function signatures, class attributes).
-#   Use `from typing import ...` for: Optional, Union, Dict, List, Tuple, Any, Callable
-#   Use `| None` for optional types (in 3.10+).
-#   Prefer `dict[str, Any]` over `Dict[str, Any]` (in 3.9+).
+#   Use type hints supported by the project's declared Python runtime.
+#   Follow the repository's established typing style and imports.
+#   Use modern union and built-in generic syntax only when the declared runtime supports it.
 #   Annotate EVERY public function parameter and return.
 #
 # 2e. LOGGING (EDIT: replace with actual logging module)
 # ------------------------------
 #   Logger acquisition: logger = logging.getLogger("module_name")
-#   Use the project's logging utility for consistent setup:
-#     from common.log_utils import create_logger
-#     logger = create_logger("my_module", "my_module.log")
+#   Follow the repository's existing logging configuration and entry point.
+#   Do not invent a parallel logging subsystem. A neutral module-level default is:
+#     logger = logging.getLogger(__name__)
 #
-#   The logging module provides optional email and Teams notification handlers
-#   that can be enabled as needed. They are defined but not pre-configured with
-#   active URLs — set the webhook URLs in config when ready.
-#
-#   Example create_logger signature (EDIT to match actual implementation):
-#     def create_logger(
-#         name: str,
-#         log_file: str,
-#         level: int = logging.DEBUG,
-#         json_format: bool = False,
-#         max_bytes: int = 10 * 1024 * 1024,
-#         backup_count: int = 5,
-#     ) -> logging.Logger:
+#   Optional alert adapters must be provider-neutral, configured at deployment,
+#   and disabled when their configuration is absent.
 #
 #   LEVELS:
 #     logger.debug(...)    -- detailed debug info
@@ -136,35 +124,34 @@
 #     logger.warning(...)  -- unexpected but handled
 #     logger.error(...)    -- error that was handled
 #     logger.critical(...) -- severe issue
-#     logger.exception(...)-- ALWAYS use for exception blocks (includes traceback)
+#     logger.exception(...)-- handled exception with traceback
 #
-#   ERROR LOGGING PATTERN:
+#   ERROR LOGGING PATTERN (when handling the failure at this boundary):
 #     try:
 #         ...
 #     except Exception:
 #         logger.exception(f"Descriptive message about what failed.\n")
 #
-#   NOTE: The email handler and Teams handler are available but disabled by default.
-#   To enable: configure the webhook URLs and SMTP settings in your configuration.
+#   Keep transport-specific alert configuration outside application code.
 #
 # 2f. ERROR HANDLING
 # ------------------
 #   - Catch specific exceptions first (ValueError, ValidationError, KeyError).
 #   - Use generic `except Exception` only at module boundaries.
-#   - Use `logger.exception()` in except blocks.
-#   - Return safe default values (None, {}, []) on recoverable errors.
-#   - Do NOT silently swallow exceptions -- at minimum log them.
+#   - Use `logger.exception()` when handling an unexpected failure and a traceback is useful.
+#   - Return a fallback only when the public contract explicitly defines it.
+#   - Do not silently swallow unknown exceptions; add context and propagate or return a typed failure.
 #   - Use `try/except/else/finally` when cleanup is needed.
 #
 # 2g. (OPTIONAL) RESULT TUPLE PATTERN
 # -----------------------------------
-#   Cross-module functions may return (result, error) tuples:
-#     def get_data(key: str) -> tuple[dict | None, str | None]:
+#   Cross-module functions may return (result, error) tuples if the project uses them:
+#     def load_record(record_id: str) -> tuple[dict | None, str | None]:
 #         ...
 #         return data, None       # success
 #         return None, "not found"  # error
 #
-#     result, error = get_data("my_key")
+#     result, error = load_record(record_id)
 #     if error:
 #         logger.error(f"Failed: {error}")
 #         return None, error
@@ -173,34 +160,33 @@
 # 3. ARCHITECTURAL PATTERNS (EDIT: match actual project patterns)
 # =================================================================================================
 #
-# 3a. SERVICE CLASS PATTERN (OOP)
-# --------------------------------
-#   Service classes receive dependencies via constructor injection.
-#   Logger is typically the first parameter.
+# 3a. OPTIONAL SERVICE OBJECT PATTERN
+# -----------------------------------
+#   Use service objects only when they match the repository's architecture.
+#   Inject the dependencies the object actually needs.
 #
-#   class SomeService:
-#       """Service responsible for ..."""
-#       def __init__(self, logger=None):
-#           self.logger = logger or logging.getLogger(__name__)
+#   class RecordProcessor:
+#       """Validate and process stored records."""
+#       def __init__(self, record_store: RecordStore):
+#           self._record_store = record_store
 #
-#       def do_thing(self, data: dict) -> bool:
+#       def process_record(self, record_id: str) -> ProcessingResult:
 #           ...
 #
 # 3b. FACTORY + DI PROVIDER PATTERN (for web frameworks)
 # -------------------------------------------------------
-#   Each service has a factory function usable with the framework's DI system.
+#   If the web framework uses dependency injection, expose a descriptive provider.
 #
-#   def get_some_service() -> SomeService:
-#       return SomeService()
+#   def get_record_processor() -> RecordProcessor:
+#       return RecordProcessor(get_record_store())
 #
 #   Usage in route handler:
-#       @router.post("/endpoint")
-#       async def handler(svc: SomeService = Depends(get_some_service)):
-#           ...
+#       async def process_record_endpoint(record_id: str, processor: RecordProcessor):
+#           return processor.process_record(record_id)
 #
 # 3c. RESULT OBJECT PATTERN
 # ---------------------------
-#   Use @dataclass or BaseModel for structured results from service methods.
+#   Use a dataclass or the project's established model type for structured results.
 #
 #   @dataclass
 #   class OperationResult:
@@ -212,94 +198,75 @@
 # -----------------------------
 #   For sequential evaluation steps, use a pipeline approach:
 #     pipeline = [
-#         (service.step_one, {"arg": val}),
-#         (service.step_two, {"arg": val}),
+#         (processor.validate_record, {"record": input_record}),
+#         (processor.transform_record, {"record": input_record}),
 #     ]
-#     result = run_pipeline(pipeline, logger)
+#     result = run_pipeline(pipeline)
 #
 # 3e. WORKER / QUEUE PATTERN
 # ---------------------------
 #   For background tasks:
-#   - Use asyncio.Queue or external message broker (Redis/RabbitMQ/SQS)
+#   - Use the project's existing in-process queue or external message broker
 #   - Worker functions are restartable on crash
 #   - To scale: replace in-memory queues with distributed ones
-#   - For multithreaded processing: use threading.Lock to prevent duplicate query bursts
-#   - Class-level lock shared across instances prevents same customer queried 3-4x within ~100ms
-#   - Example: `_siem_check_lock = threading.Lock()` at class level in SystemStatusService
-#   - acquire(blocking=False) -> overlapping callers skip; release in finally
-#
-#   Integration with program background loops (working_thread.py):
-#   - 6 background loops (PSA, SIEM, Qdrant, LLM, Recovery, Views)
-#   - Each loop runs in separate thread via asyncio.to_thread or threading.Thread
-#   - Data routing: incidents → services/ → core/proto.py → MongoDB / PSA outputs
-#   - Route data by customer_id — every MongoDB collection is tenant-scoped
-#   - Use `cust_name` as first parameter in all service functions for isolation
+#   - Guard shared work with the synchronization primitive that matches the concurrency model
+#   - Prevent duplicate execution using a descriptive domain key when required
+#   - Release locks in `finally` blocks and make overlapping-call behavior explicit
+#   - Keep background workers restartable and route isolated data with a descriptive scope identifier
+#   - Follow the project's existing queue, worker, and data-store abstractions
 #
 # =================================================================================================
 # 4. CODE GENERATION RULES
 # =================================================================================================
 #
 # 4a. When generating a new Python file:
-#   - Start with a module-level docstring
-#   - Add imports grouped by stdlib / third-party / local
-#   - Define classes first, then standalone functions, then DI providers
+#   - Match the repository's module docstring and import conventions
+#   - Place classes, functions, and providers in the order used by neighboring modules
 #   - End the file with a newline (no trailing blank lines)
 #
-# 4b. When generating a new service class:
-#   - Name it {Domain}Service (e.g. UserService, PaymentService)
-#   - Constructor takes logger as first param with sensible default
+# 4b. When the project uses service objects:
+#   - Name each object for its domain responsibility (for example, RecordProcessor)
+#   - Constructor accepts only the dependencies it needs
 #   - Each public method is self-contained, takes its data explicitly
 #   - Return result objects where appropriate
-#   - Add a module-level provider function: def get_{name}()
+#   - Add a provider only when the project's dependency-injection pattern requires one
 #
 # 4c. When generating a new route:
-#   - Use APIRouter() with tags=["Description"]
-#   - Use async def with type-annotated params
-#   - Inject services via DI (Depends/get_service_func)
-#   - Use structured responses (JSON)
-#   - Handle exceptions with try/except, return appropriate status codes
-#   - Log all requests
+#   - Follow the repository's web framework, routing, validation, and response conventions
+#   - Use descriptive handler and parameter names
+#   - Keep domain logic outside transport handlers
+#   - Map known failures to appropriate protocol responses at the boundary
 #
 # 4d. When generating tests:
-#   - Use pytest class-based style: class Test{ModuleName}:
-#   - Fixtures return service instances
-#   - Use pytest.mark.parametrize for data-driven tests
-#   - Use pytest.mark.asyncio for async tests
+#   - Use the repository's declared test runner and neighboring test style
+#   - Use its fixture and data-driven test patterns where appropriate
+#   - Use its async test support only for async behavior
 #   - Test happy paths AND error paths
 #   - Mock external dependencies, not internal logic
 #   - For test patterns: see `testing-strategy.md` — fixtures, parametrization, mocking, CI config
 #
 # 4e. TEST DRIVEN DEVELOPMENT (TDD) WORKFLOW
 # -------------------------------------------
-#   This skill aims for FastAPI development with TDD as the primary pattern:
+#   Use the project's declared framework and test runner with TDD as the primary pattern:
 #
 #   Step 1 — RED: Write a failing test that defines the desired behavior
-#     - Test class: class Test{ServiceName}:
-#     - Use pytest.mark.asyncio for async route/tests
-#     - Mock external dependencies (SIEM APIs, MongoDB, etc.)
-#     - Assert expected (result, error) tuple return pattern
+#     - Give the test a behavior-focused name
+#     - Use the repository's async test support only when needed
+#     - Mock external APIs, queues, and data stores
+#     - Assert the public contract used by the project
 #
 #   Step 2 — GREEN: Write minimum code to make the test pass
-#     - Service class with constructor DI (logger as first param)
-#     - Return (result, error) tuple from every public method
-#     - FastAPI route: @router.post("/endpoint") with Depends(get_service)
+#     - Match the repository's architecture and dependency flow
+#     - Return the project's established result or error type
 #
-#   Step 4 — REFACTOR: Clean up code, ensure PEP-8 conventions,
-#     type hints, and docstrings. Run full test suite:
-#     pytest test/ -v — all tests must pass
+#   Step 3 — VERIFY: Run the focused test and confirm it passes
 #
-# FastAPI-Specific Patterns:
-# - Route handlers use APIRouter() with tags=["Description"]
-# - Use async def with type-annotated params
-# - Inject services via DI: svc: SomeService = Depends(get_some_service)
-# - Structured responses: return JSON with status, data, error
-# - Exception handling: raise ValueError (caught by route handler) or log_error
-# - Health check endpoints: @router.get("/health") with simple status check
-# - Test with httpx.AsyncClient and ASGITransport
+#   Step 4 — REFACTOR: Clean up code while preserving behavior, then run the
+#     repository's full verification command.
 #
 # 4e. When troubleshooting or adding error handling:
-#   - Use try/except with logger.exception()
-#   - Return None/default on recoverable errors
+#   - Catch only failures this boundary can handle
+#   - Preserve context and use explicit contractual fallbacks or typed failures
 #
 # 4f. When working with API design:
 #   - See `api-design.md` — progressive disclosure, naming conventions, API evolution
@@ -307,16 +274,14 @@
 #   - Error classes with helpful messages and migration hints
 #
 # 4g. When working with CLI:
-#   - See `cli-development.md` — Click vs Typer, entry points, common patterns
-#   - Frameworks: Click (recommended), Typer (type-hint focused), argparse (zero deps)
+#   - See `cli-development.md` for patterns, then use the project's existing CLI framework
+#   - Do not add or replace a CLI dependency without project approval
 #
 # 4h. When working with code quality:
-#   - See `code-quality.md` — ruff + mypy config, type hint patterns, anti-patterns
-#   - Ruff: `ruff check src && ruff format src`; MyPy: `mypy src`
+#   - See `code-quality.md`, then run the formatter, linter, and type checker configured by the project
 #
 # 4i. When working with testing strategy:
-#   - See `testing-strategy.md` — pytest config, fixtures, parametrization, coverage
-#   - Quick start: `uv run pytest`; config: `pyproject.toml` with `-ra -q --cov=...`
+#   - See `testing-strategy.md`, then use the repository's declared runner and test conventions
 #
 # =================================================================================================
 # 5. PLATFORM-SPECIFIC NOTES FOR AI CODING ASSISTANTS (EDIT per platform)
@@ -343,7 +308,7 @@
 #
 # As the codebase evolves, update this skill to reflect:
 # - New architectural patterns
-# - New dependencies or framework versions
+# - New dependencies or framework requirements
 # - Changes in naming or coding conventions
 # - New operational practices
 #

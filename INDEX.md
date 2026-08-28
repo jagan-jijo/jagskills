@@ -40,13 +40,13 @@ A comprehensive set of workflow skills for AI coding assistants (OpenCode, Codex
 
 | Skill | File | When to Use |
 |-------|------|-------------|
-| **Jagskill Master** | `../jagskill` | Project-level Python conventions, threading, TDD, FastAPI |
+| **Jagskill Master** | `../jagskill` | Project-derived Python conventions, architecture, and TDD |
 | **Code Quality** | `code-quality.md` | Ruff + mypy config, type hints, anti-patterns |
 | **Testing Strategy** | `testing-strategy.md` | pytest config, fixtures, mutation testing, ambient state |
 | **Verification** | `verification.md` | Verification commands per claim type |
 | **API Design** | `api-design.md` | API evolution, deprecation lifecycle, fail-loud errors |
 | **CLI Development** | `cli-development.md` | Click vs Typer, entry points, CliRunner testing |
-| **Logging** | `logging-skill.md` | create_logger util; Teams/email handlers (disabled by default) |
+| **Logging** | `logging-skill.md` | Standard logging, rotation, and provider-neutral alert adapters |
 | **Performance** | `performance.md` | Benchmarking gates, profiling tool selection |
 | **Packaging** | `packaging.md` | pyproject.toml, wheel verification, clean-install proof |
 | **Project Setup** | `project-setup.md` | CI matrix, pinned tooling, pre-commit, .gitignore |
@@ -60,7 +60,7 @@ A comprehensive set of workflow skills for AI coding assistants (OpenCode, Codex
 |-------|------|-------------|
 | **Frontend Development** | `frontend-development.md` | UI/API-driven architecture orchestrator |
 | **GSAP** | `gsap-skill.md` | Animation patterns + reduced-motion |
-| **Browser Extensions** | `browser-extensions.md` | Manifest V3 service workers, chrome.storage safety |
+| **Browser Extensions** | `browser-extensions.md` | Service-worker lifecycle and chrome.storage safety |
 
 ## Workflow Templates
 

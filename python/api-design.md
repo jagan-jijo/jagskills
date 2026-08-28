@@ -41,9 +41,11 @@ Three phases across versions — never skip from working to removed in one relea
 3. **Remove** (major only, after users had an overlap window).
 
 ```python
+from .release_policy import OLD_ENCODE_REMOVAL_RELEASE
+
 def old_encode(value):
     warnings.warn(
-        "old_encode() is deprecated and will be removed in 3.0; use encode().",
+        f"old_encode() is deprecated and will be removed in {OLD_ENCODE_REMOVAL_RELEASE}; use encode().",
         DeprecationWarning,
         stacklevel=2,   # points at the caller's line, not yours
     )
@@ -53,15 +55,21 @@ def old_encode(value):
 Deprecate a changed default with a sentinel so you can warn during overlap:
 
 ```python
+from .release_policy import VERIFY_DEFAULT_CHANGE_RELEASE
+
 _UNSET = object()
 
 def fetch(url, *, verify=_UNSET):
     if verify is _UNSET:
-        warnings.warn("verify default becomes True in 4.0; pass it explicitly.", DeprecationWarning, stacklevel=2)
+        warnings.warn(
+            f"verify will default to True in {VERIFY_DEFAULT_CHANGE_RELEASE}; pass it explicitly.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
         verify = False
 ```
 
-Feature-flag risky new behavior off by default (`strict=False`), flip the default in the next major. Name flags for behavior, not version (`strict=`, not `v2_mode=`); retire the flag once transitioned.
+Feature-flag risky new behavior off by default (`strict=False`), flip the default in a future major release. Name flags for behavior, not chronology (`strict=`, not `new_mode=`); retire the flag once transitioned.
 
 ## Signature and Return Patterns
 
@@ -99,13 +107,13 @@ class ParsedURL(NamedTuple):
 
 ```python
 @contextmanager
-def transaction(conn):
-    tx = conn.begin()
+def managed_transaction(connection):
+    active_transaction = connection.begin()
     try:
-        yield tx
-        tx.commit()
+        yield active_transaction
+        active_transaction.commit()
     except Exception:
-        tx.rollback()
+        active_transaction.rollback()
         raise
 ```
 
@@ -114,7 +122,7 @@ def transaction(conn):
 ```python
 @runtime_checkable
 class Serializer(Protocol):
-    def dumps(self, obj: object) -> bytes: ...
+    def dumps(self, value: object) -> bytes: ...
     def loads(self, data: bytes) -> object: ...
 ```
 
@@ -127,7 +135,7 @@ class LibraryError(Exception): ...
 class ValidationError(LibraryError): ...
 class TimeoutError(LibraryError): ...
 
-raise ValidationError(f"Latitude must be -90 to 90, got {lat}", hint="Did you swap lat/lon?")
+raise ValidationError(f"Latitude is out of range: {latitude}. Check coordinate order.")
 ```
 
 Never raise bare `Exception` or naked built-ins from library code.

@@ -47,11 +47,11 @@ export function useHoverScale({ scale = 1.1, duration = 0.2 } = {}) {
 ```typescript
 export function usePageTransition(pathname: string) {
   useEffect(() => {
-    const tl = gsap.timeline({ paused: true })
-    tl.to('.page-container', { duration: 0.6, opacity: 0, scale: 0.98, ease: 'power2.in' })
+    const transitionTimeline = gsap.timeline({ paused: true })
+    transitionTimeline.to('.page-container', { duration: 0.6, opacity: 0, scale: 0.98, ease: 'power2.in' })
       .to('.loader', { duration: 0.4, opacity: 1 }, '<')
-    tl.play()
-    return () => tl.kill()          // cleanup on unmount
+    transitionTimeline.play()
+    return () => transitionTimeline.kill()          // cleanup on unmount
   }, [pathname])
 }
 ```
@@ -96,4 +96,4 @@ if (prefersReducedMotion()) {
 - [ ] Animations go through hooks, not inline in component bodies
 - [ ] Only `transform` + `opacity` animated
 
-References: [GSAP docs](https://gsap.com/docs/v3/) · [ScrollTrigger](https://gsap.com/docs/v3/Plugins/ScrollTrigger/)
+References: [GSAP docs](https://gsap.com/docs/) · [ScrollTrigger](https://gsap.com/docs/Plugins/ScrollTrigger/)

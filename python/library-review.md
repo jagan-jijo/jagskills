@@ -91,3 +91,4 @@ uvx bandit -r src/                          # Security?
 - [ ] py.typed marker
 - [ ] Security scanning in CI
 - [ ] Contributing guide
+```

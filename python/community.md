@@ -33,6 +33,7 @@ pytest
 - `Fix:` bug fix
 - `Update:` enhancement
 - `Docs:` documentation
+```
 
 ### CODE_OF_CONDUCT.md
 
@@ -49,7 +50,7 @@ labels: 'bug'
 ## Description
 ## To Reproduce
 ## Expected vs Actual Behavior
-## Environment (OS, Python version, package version)
+## Environment (OS, language runtime, package release)
 ## Minimal Reproducible Example
 ```
 
@@ -79,6 +80,9 @@ labels: 'enhancement'
 
 ## GitHub Actions Automation
 
+Replace `<pinned-ref>` with the project's reviewed immutable action reference;
+workflow validation must reject the unresolved placeholder.
+
 ```yaml
 # .github/workflows/welcome.yml
 on:
@@ -88,7 +92,7 @@ jobs:
   welcome:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/first-interaction@v1
+      - uses: actions/first-interaction@<pinned-ref>
         with:
           pr-message: "Thanks for your first PR! 🎉"
 ```

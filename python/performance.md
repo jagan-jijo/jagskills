@@ -27,7 +27,7 @@ Pass arguments through the fixture, not via a lambda, so setup stays out of the 
 
 ```python
 def test_encode_kwargs(benchmark):
-    result = benchmark(encode, lat=37.7749, lon=-122.4194)
+    result = benchmark(encode, latitude=37.7749, longitude=-122.4194)
 ```
 
 Use `pedantic` mode when you need explicit control over rounds, iterations, or per-round setup (e.g. a fresh input each round):
@@ -54,12 +54,12 @@ Group related benchmarks so pytest-benchmark prints a side-by-side comparison an
 import pytest
 
 @pytest.mark.benchmark(group="encode")
-def test_encode_v1(benchmark):
-    benchmark(encode_v1, 37.7749, -122.4194)
+def test_encode_current(benchmark):
+    benchmark(encode_current, 37.7749, -122.4194)
 
 @pytest.mark.benchmark(group="encode")
-def test_encode_v2(benchmark):
-    benchmark(encode_v2, 37.7749, -122.4194)
+def test_encode_candidate(benchmark):
+    benchmark(encode_candidate, 37.7749, -122.4194)
 ```
 
 Parametrize to see how cost scales with input size:
@@ -67,9 +67,9 @@ Parametrize to see how cost scales with input size:
 ```python
 import pytest
 
-@pytest.mark.parametrize("n", [10, 100, 1000])
-def test_bulk_encode(benchmark, n):
-    points = [(37.7749, -122.4194)] * n
+@pytest.mark.parametrize("input_size", [10, 100, 1000])
+def test_bulk_encode(benchmark, input_size):
+    points = [(37.7749, -122.4194)] * input_size
     benchmark(bulk_encode, points)
 ```
 
@@ -331,7 +331,7 @@ Decorate the target function with `@profile` (injected by the tool — no import
 
 ```python
 @profile
-def encode(lat, lon):
+def encode(latitude, longitude):
     ...
 ```
 
@@ -344,10 +344,10 @@ Or profile explicitly without editing source:
 ```python
 from line_profiler import LineProfiler
 
-lp = LineProfiler()
-wrapped = lp(encode)
+profiler = LineProfiler()
+wrapped = profiler(encode)
 wrapped(37.7749, -122.4194)
-lp.print_stats()
+profiler.print_stats()
 ```
 
 Reading the output: `% Time` is the share of the function's runtime spent on each line — scan that column for the one or two lines that dominate. `Hits` reveals unexpected loop counts; `Per Hit` reveals a line that is cheap once but called constantly.
