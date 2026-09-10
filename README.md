@@ -101,6 +101,7 @@ Each workflow is built into the skills — no need to remind your assistant each
 | **Debugging** | Finds root cause before fixes | Bugs, test failures, unexpected behavior |
 | **Parallel Agents** | Orchestrator splits independent tasks across the specialist team | When facing multiple features — via `opencode-team-setup` + master orchestrator Phase 5 |
 | **Verification** | Requires evidence before success claims | Before claiming work is complete |
+| **Incremental Dev** | Enforces minimal diffs, extends existing code, prevents whole-file rewrites | Any coding, scaling, or bug fix task |
 | **Code Review** | Requests structured review | After major work, before merge |
 | **Frontend Dev** | UI components and pages (`javascript/frontend-development.md` + `frontend` specialist) | Building frontend interfaces |
 | **AI Memory** | Recovers `.memory/`, vector DB, and prompt history context | Before implementation planning |

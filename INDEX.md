@@ -35,6 +35,8 @@ A comprehensive set of workflow skills for AI coding assistants (OpenCode, Codex
 | **External Behaviour** | `external_behaviour.md` | Probe third-party libs/APIs before depending on them |
 | **Untrusted Content** | `rendering-untrusted-content.md` | Render authored content without XSS |
 | **Build Artifacts** | `shipping-build-artifacts.md` | Make build/package/release scripts real gates |
+| **Incremental Engineering** | `incremental-engineering.md` | Enforce minimal diffs, reuse architecture, and prevent full rewrites |
+| **Humanize Writing** | `humanise.md` | Clear, direct, human voice for READMEs, docs, and comments — zero AI tells |
 
 ### Python (`python/`)
 
