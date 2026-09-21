@@ -125,5 +125,6 @@ The framework supports a specialist-agent setup, but the **master orchestrator s
 - OpenCode team install: `common/opencode-team-setup.md`
 - Memory and LSP preflight: `common/ai-mem.md`
 - Skill catalog: `INDEX.md`
+- Use with ChatGPT/Claude: Run `./install.sh all` to install humanize + ai-check to all three agent skill directories, or see `common/humanise.md` for exact git repo commands to paste as system prompts.
 
 

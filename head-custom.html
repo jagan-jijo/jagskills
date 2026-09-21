@@ -1,0 +1,158 @@
+<!-- Google Search Console verification -->
+{% if site.google_site_verification %}
+<meta name="google-site-verification" content="{{ site.google_site_verification }}">
+{% endif %}
+
+<!-- SEO: author, keywords, canonical, robots -->
+{% if site.author %}<meta name="author" content="{{ site.author }}">{% endif %}
+{% if site.keywords %}<meta name="keywords" content="{{ site.keywords }}">{% endif %}
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="{{ site.url }}{{ site.baseurl }}{{ page.url | replace:'index.html','' }}">
+
+<!-- Open Graph (Facebook, LinkedIn, Slack, Discord, iMessage previews) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{ site.title }}">
+<meta property="og:title" content="{{ page.title | default: site.title }}">
+<meta property="og:description" content="{{ page.description | default: site.description }}">
+<meta property="og:url" content="{{ site.url }}{{ site.baseurl }}{{ page.url }}">
+{% if site.og_image %}<meta property="og:image" content="{{ site.url }}{{ site.baseurl }}{{ site.og_image }}">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">{% endif %}
+<meta property="og:locale" content="en_US">
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image">
+{% if site.twitter_username %}<meta name="twitter:site" content="@{{ site.twitter_username }}">
+<meta name="twitter:creator" content="@{{ site.twitter_username }}">{% endif %}
+<meta name="twitter:title" content="{{ page.title | default: site.title }}">
+<meta name="twitter:description" content="{{ page.description | default: site.description }}">
+{% if site.og_image %}<meta name="twitter:image" content="{{ site.url }}{{ site.baseurl }}{{ site.og_image }}">{% endif %}
+
+<!-- Browser chrome color (mobile) -->
+<meta name="theme-color" content="#181717">
+
+<!-- Favicon (drop a favicon.ico in repo root to enable) -->
+<link rel="icon" type="image/x-icon" href="{{ site.baseurl }}/favicon.ico">
+
+<!-- Schema.org structured data (helps with rich Google results) -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "jagskills",
+  "alternateName": ["AI coding skills framework", "AI assistant workflow", "AI agent skills", "jagskill"],
+  "description": "{{ site.description }}",
+  "codeRepository": "https://github.com/{{ site.repository }}",
+  "programmingLanguage": "Markdown",
+  "runtimePlatform": ["Claude Code", "Codex CLI", "ChatGPT", "Gemini", "Cursor", "Aider", "OpenCode"],
+  "url": "{{ site.url }}{{ site.baseurl }}",
+  "license": "https://opensource.org/licenses/MIT",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Cross-platform",
+  {% if site.author %}"author": {
+    "@type": "Person",
+    "name": "{{ site.author }}"{% if site.author_url %},
+    "url": "{{ site.author_url }}"{% endif %}
+  },{% endif %}
+  "keywords": "{{ site.keywords }}"
+}
+</script>
+
+<!-- Project overview structured data -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Collection",
+  "name": "jagskills - AI Coding Skills Framework",
+  "description": "A comprehensive set of workflow skills for AI coding assistants (OpenCode, Codex CLI, Claude Code, GitHub Copilot, Cursor, Windsurf). Drop into any project for disciplined, consistent development workflows with minimal token usage.",
+  "url": "{{ site.url }}{{ site.baseurl }}",
+  "version": "1.0",
+  "creator": {
+    "@type": "Organization",
+    "name": "Jagan Jijo",
+    "url": "https://github.com/jagan-jijo"
+  },
+  "dateCreated": "2024-08-25",
+  "dateModified": "{{ page.date | date: '%Y-%m-%d' }}",
+  "keywords": "{{ site.keywords }}",
+  "includedInSkill": "jagskills",
+  "numberOfSkills": 50,
+  "skillCategories": [
+    "Workflow",
+    "Python",
+    "JavaScript",
+    "Testing",
+    "Frontend",
+    "Humanize Writing",
+    "AI Integration",
+    "Memory",
+    "Verification"
+  ]
+}
+</script>
+
+<!-- FAQ structured data (Google's FAQ rich results) -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What is jagskills?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "jagskills is a universal skills framework that teaches AI coding assistants to work as one disciplined engineering system instead of a pile of unrelated prompts. It provides a master orchestrator that clarifies intent before coding, enforces TDD-first planning, and routes work to the right specialist agents. The framework works across OpenCode, Codex CLI, Claude Code, Cursor, Windsurf, and Copilot-adjacent setups."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I install jagskills in my project?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "1. Vendor the framework: `git clone https://github.com/jagan-jijo/jagskills.git ./skills`. 2. Remove the nested git repo: `rm -rf ./skills/.git`. 3. Copy the project conventions: `cp ./skills/jagskill ./.jagskill`. 4. Edit `.jagskill` to match your project structure. 5. Generate `AGENTS.md` using `common/ai-assistant-integration.md`. 6. Start non-trivial work with `common/master-orchestrator.md`."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What skills does jagskills provide?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "jagskills provides 50+ skills across categories: Workflow (Master Orchestrator, Brainstorming, TDD, Debugging, Verification, Code Review, Incremental Engineering), Python (Code Quality, Testing Strategy, Verification, API Design, CLI Development, Logging, Performance, Packaging, Project Setup, Documentation, Library Review, Community), JavaScript (Frontend Development, GSAP, Browser Extensions), and specialized skills for AI Integration, Memory, Backend Architecture, Git Hygiene, GitHub Actions, Cross-Surface Changes, Derived Metrics, External Behaviour, Untrusted Content, and Build Artifacts."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I use jagskills with Claude Code, ChatGPT, or Codex CLI?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Each skill has YAML frontmatter with trigger-rich descriptions that auto-load in Claude Code, Codex CLI, and ChatGPT. The framework also provides `install.sh` to install skills to Claude Code, Codex CLI, and ChatGPT skill directories with one command: `./install.sh all`."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is the core workflow of jagskills?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The expected flow is: master orchestrator → memory/LSP/context check → clarify objective → short spec → approval → TDD-first plan → specialist execution → verification → review. This workflow is built into the skills and applies to new features, bug fixes, multi-step changes, and frontend work."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How does the master orchestrator work?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The master orchestrator is the entry point for any non-trivial engineering task. It first recovers memory and project context, then forces clarification of intent before coding. It routes work to the right specialist agents and ensures the workflow follows disciplined patterns — no re-teaching needed across sessions."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I set up AI memory with jagskills?",
+      "accepted": {
+        "@type": "Answer",
+        "text": "Use `common/ai-mem.md` for Obsidian-style memory under `.memory/`, vector DB, prompt history, LSP preflight, and SigMap grounding. The skill covers memory recovery, project context, and durable notes that persist across sessions."
+      }
+    }
+  ]
+}
+</script>

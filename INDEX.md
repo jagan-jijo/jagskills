@@ -36,7 +36,7 @@ A comprehensive set of workflow skills for AI coding assistants (OpenCode, Codex
 | **Untrusted Content** | `rendering-untrusted-content.md` | Render authored content without XSS |
 | **Build Artifacts** | `shipping-build-artifacts.md` | Make build/package/release scripts real gates |
 | **Incremental Engineering** | `incremental-engineering.md` | Enforce minimal diffs, reuse architecture, and prevent full rewrites |
-| **Humanize Writing** | `humanise.md` | Clear, direct, human voice for READMEs, docs, and comments — zero AI tells |
+| **Humanize Writing** | `humanise.md` | Clear, direct, human voice for READMEs, docs, and comments — zero AI tells | When writing docs, comments, or any public text where AI detection is a concern |
 
 ### Python (`python/`)
 
