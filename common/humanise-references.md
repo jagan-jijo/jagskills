@@ -1,3 +1,8 @@
+---
+name: humanise-references
+description: "Reference material for maintaining the humanise skill; read only when updating its research basis."
+---
+
 # Research grounding for the humanize skill
 
 Background reading only. Nothing here is needed during a rewrite; the operational rules in

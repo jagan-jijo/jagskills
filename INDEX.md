@@ -26,6 +26,7 @@ A comprehensive set of workflow skills for AI coding assistants (OpenCode, Codex
 | **Code Review** | `code-review.md` | After completing tasks, before merging |
 | **AI Integration** | `ai-assistant-integration.md` | AGENTS.md anchor + per-harness wiring (OpenCode, Codex, Claude) |
 | **OpenCode Team Setup** | `opencode-team-setup.md` | Installs plan + build/python/frontend/researcher/webbot/tester/ops/reporter/reviewer by default, LSP-enabled review subagents |
+| **SaltStack Infrastructure** | `saltstack-infrastructure-setup.md` | Generates `/srv/salt/main/pillar` + `/srv/salt/main/states`, validates them, and hands apply commands to the operator |
 | **AI Memory** | `ai-mem.md` | Obsidian-style memory under `.memory/`, vector DB, prompt history, LSP preflight, SigMap grounding |
 | **Backend Architecture** | `backend-architecture.md` | Where code belongs in layered FastAPI services |
 | **Git Hygiene** | `git-hygiene.md` | Secrets/artifacts in repos: prevent, detect, remediate |

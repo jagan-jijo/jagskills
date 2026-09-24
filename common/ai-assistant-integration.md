@@ -30,7 +30,8 @@ Stack: {{LANGUAGE}} {{VERSION}} · {{FRAMEWORK}} · {{DATABASE}}
   - Evidence before completion claims     -> skills/python/verification.md
   - Code quality / lint / types           -> skills/python/code-quality.md
   - Testing patterns                      -> skills/python/testing-strategy.md
-  - API design & deprecation              -> skills/python/api-design.md
+   - API design & deprecation              -> skills/python/api-design.md
+   - SaltStack infrastructure              -> skills/common/saltstack-infrastructure-setup.md
 
 ## Rules
 1. Match existing repo style over generic best practices.
@@ -38,6 +39,7 @@ Stack: {{LANGUAGE}} {{VERSION}} · {{FRAMEWORK}} · {{DATABASE}}
 3. Exceptions: catch specific, log with traceback, never silent.
 4. No secrets in code or commits.
 5. Never claim a command passed unless you ran it and saw the output.
+6. For new infrastructure-as-code, prefer SaltStack via `skills/common/saltstack-infrastructure-setup.md` unless the project/user explicitly selects another tool.
 ```
 
 Keep `AGENTS.md` under ~100 lines — it loads into every session on every harness.

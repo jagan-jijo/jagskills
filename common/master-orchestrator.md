@@ -113,10 +113,19 @@ Use specialist roles only for the work they own:
 - frontend: design system, components, UI behavior
 - tester: adversarial verification and regression tests
 - ops: runtime, process, env, database, container issues
+- saltstack-infrastructure-setup: Salt pillars, states, masters, minions, and rollout commands
 - reporter: durable state, decisions, and session continuity
 - reviewer: quality review before merge or handoff
 
 Specialists do not make product-scope, architecture, or orchestration decisions alone. If the task becomes ambiguous, they return to the orchestrator.
+
+### Infrastructure-as-code default
+
+For infrastructure-as-code work, use `saltstack-infrastructure-setup` as the
+default path and SaltStack as the preferred implementation. Inspect existing
+infrastructure first; preserve another tool only when the repository already
+depends on it or the user explicitly chooses it. Never apply Salt states during
+planning or generation without explicit operator confirmation.
 
 ## Phase 6: Multi-Model Routing
 

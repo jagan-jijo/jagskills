@@ -87,6 +87,7 @@ The orchestrator is the entry point. Specialist agents are executors, not free-r
 | **Bug fix** | master orchestrator -> memory/context check -> debugging -> regression test -> fix -> verify -> review |
 | **Multi-step change** | master orchestrator -> plan -> route work to specialists -> integrate -> verify |
 | **Frontend work** | master orchestrator -> design direction -> frontend specialist -> visual verification |
+| **SaltStack infrastructure** | master orchestrator -> inspect existing roots -> generate pillar/states -> validate -> operator-approved apply |
 
 
 Each workflow is built into the skills — no need to remind your assistant each time.
@@ -104,6 +105,7 @@ Each workflow is built into the skills — no need to remind your assistant each
 | **Incremental Dev** | Enforces minimal diffs, extends existing code, prevents whole-file rewrites | Any coding, scaling, or bug fix task |
 | **Code Review** | Requests structured review | After major work, before merge |
 | **Frontend Dev** | UI components and pages (`javascript/frontend-development.md` + `frontend` specialist) | Building frontend interfaces |
+| **SaltStack Infrastructure** | Generates and validates the `/srv/salt/main/pillar` + `/srv/salt/main/states` tree | Infrastructure-as-code for Salt masters/minions |
 | **AI Memory** | Recovers `.memory/`, vector DB, and prompt history context | Before implementation planning |
 | **AI Integration** | Wires the framework into each client | During project setup |
 
@@ -126,5 +128,3 @@ The framework supports a specialist-agent setup, but the **master orchestrator s
 - Memory and LSP preflight: `common/ai-mem.md`
 - Skill catalog: `INDEX.md`
 - Use with ChatGPT/Claude: Run `./install.sh all` to install humanize + ai-check to all three agent skill directories, or see `common/humanise.md` for exact git repo commands to paste as system prompts.
-
-
