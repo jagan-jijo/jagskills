@@ -1,97 +1,97 @@
 ---
 name: backend-architecture
-description: "Use when adding backend functionality or deciding where new code belongs in a Python/FastAPI service: layered structure (routes/services/core/common/schemas), dependency direction, data access, background work, lifecycle, testing layout."
+description: "Use when adding backend functionality or deciding where new code belongs in a Python/Django/FastAPI service: 4-tier layered structure (routes/views -> services -> processors -> managers -> clients), dependency direction, data access, AI model adapters, lifecycle, testing layout."
 ---
 
-# Backend Architecture
+# Backend Architecture (4-Tier Separation: Clients, Managers, Processors, Services)
 
-Layered structure with clear separation of concerns:
+Enforce a strict separation of concerns across four domain tiers beneath a thin HTTP/CLI/MCP route layer:
 
 ```text
-routes/     → HTTP/API layer
-services/   → Business logic and integrations
-core/       → Domain logic and orchestration
-common/     → Shared infrastructure
-schemas/    → API request/response models
+routes / views → Thin HTTP/API/UI transport layer
+services/      → Top-level application & tenant lifecycle services (boots app, multi-tenant/update services)
+processors/    → Global orchestrators coordinating operations across multiple managers
+managers/      → Single-domain process handlers that talk to clients and domain models
+clients/       → External system & I/O adapters (AI SDKs, browsers, filesystems, external APIs)
+schemas/       → API request/response validation models (Pydantic)
 ```
 
-Exact names may vary per app; the responsibility separation must not.
+Exact folder names may be nested inside a Django app (e.g. `documents/{clients,managers,processors,services}/`) or under `src/`; the responsibility boundaries must never blur.
 
-## Directory Layout
+## Directory Layout (Django & Service Pattern)
 
 ```text
 project/
-├── src/
-│   ├── main.py                  # Entry point
-│   ├── common/                  # app factory, logging, config, exceptions, utils
-│   ├── core/                    # domain models, orchestration, validation, algorithms/
-│   ├── services/                # business services, database abstraction, external APIs, workers
-│   ├── routes/                  # endpoints, health, middleware
-│   └── schemas/                 # API request/response models
-├── tests/                       # test_routes/ test_services/ test_core/ test_common/ integration/
-├── config/                      # config_template + config_local (local only, never committed)
-└── requirements.txt / pyproject.toml
+├── app_or_package/
+│   ├── apps.py                  # Boots AppService on startup
+│   ├── views.py / routes/       # Thin HTTP/UI/API transport handlers
+│   ├── schemas.py               # Pydantic request/response boundary models
+│   ├── services/                # Top-level services (AppService, TenantService, UpdateService)
+│   ├── processors/              # Multi-manager orchestrators (DocumentProcessor, InvoiceProcessor)
+│   ├── managers/                # Single-domain process managers (ConfigManager, PricingManager, AIManager)
+│   └── clients/                 # External I/O & SDK clients (AIClient, PDFClient, StorageClient)
+├── tests/                       # Unit, contract, and integration suites mirroring the tiers
+├── config/                      # Settings and environment configuration
+└── .jagskill                    # Project-specific architecture & coding conventions
 ```
 
 ## Layer Responsibilities
 
 | Layer | Handles | Must NOT handle |
 |---|---|---|
-| **routes** | HTTP in/out, params, body parsing, auth deps, response formatting, HTTP errors | business logic, DB queries, external API calls, long processing |
-| **services** | business operations, DB access via abstractions, external integrations, transactions | HTTP concerns, domain algorithms |
-| **core** | domain rules, workflows, pipelines, algorithms, correlation/matching, multi-service orchestration | anything HTTP-specific; framework coupling where practical |
-| **common** | genuinely shared infrastructure: app factory, logging, config, exceptions | a dumping ground for unrelated functions |
-| **schemas** | API boundary data shapes; keep separate from internal domain models | internal-only types |
+| **routes / views** | HTTP in/out, URL params, `@validate_body`, `@rate_limit`, `@api_errors`, template rendering, redirects | Domain math, direct file/SDK I/O, multi-step orchestration |
+| **services** | Top-level application startup (`AppService`), Django/frontend lifecycle, multi-tenant service operations (`TenantService`), system-wide update/sync services (`UpdateService`) | Low-level binary/network I/O or raw third-party SDK calls |
+| **processors** | Global orchestration across multiple managers (e.g. `InvoiceProcessor` combining `PricingManager`, `RenderingManager`, and `ArtifactManager`) | Raw HTTP request objects or direct third-party library calls |
+| **managers** | Single-domain process logic, validation rules, and state transitions; talks to `clients/` and ORM models | Cross-domain orchestration or raw socket/subprocess management |
+| **clients** | Anything that talks to an external system, SDK, binary, or filesystem (`apple-fm-sdk`, Ollama, OpenRouter, Playwright, PyMuPDF, `python-docx`, YAML disk I/O) | Business rules, pricing guardrails, or HTTP view responses |
+| **schemas** | API boundary data shapes (`RequestModel` with `extra="forbid"`, `ResponseModel` with `extra="allow"`) | Database queries or side effects |
 
-Routes stay thin — validate, delegate to a service, return:
+Routes/views stay thin — validate, delegate to a Service or Processor, and return:
 
 ```python
-@router.post("/items")
-async def create_item(request: CreateItemRequest):
-    return item_service.create(request)
+@require_POST
+@rate_limit(limit=20, window=60, scope="invoice_quick")
+@api_errors("invoice.quick")
+@validate_body(QuickInvoiceRequest)
+def api_quick_invoice(request: HttpRequest, payload: QuickInvoiceRequest) -> JsonResponse:
+    result = InvoiceProcessor.create_quick_invoice(slug=_active_slug(request), payload=payload)
+    return json_ok(**result)
 ```
 
 ## Dependency Direction
 
-Flows inward: `HTTP → routes → services → core → shared infra`.
+Flows strictly inward/downward:
 
-- `routes → services`, `routes → core`, `services → core`: fine.
-- `core → services`: carefully controlled. `core → routes`, `services → routes`: never.
+```text
+HTTP/CLI/MCP → views/routes → services → processors → managers → clients
+```
 
-No circular dependencies.
+- `views → services` or `views → processors`: allowed.
+- `services → processors → managers → clients`: standard downward flow.
+- `clients → managers`, `managers → processors`, or any tier importing `views`: **never**.
+- No circular dependencies.
 
-## Data Access & Integrations
+## External Systems & AI Pipeline (`clients/ai_client.py` + `managers/ai_manager.py`)
 
-DB access lives behind an abstraction (`services/database.py`, or `database/client.py` + `repositories/` for larger apps). Nothing outside knows about connection pooling or query details.
+All external systems live behind dedicated clients in `clients/` so vendor SDKs and network calls never leak into business logic:
 
-External systems are isolated behind dedicated adapters (`services/integrations/`) so vendor calls don't spread through the codebase — easier to test, replace, mock, debug.
-
-## Background Work
-
-Never run long work inside HTTP handlers. Routes → services → workers → core. Workers own execution/scheduling; business logic stays in services/core so both are independently testable.
-
-## Lifecycle
-
-One clear startup path (factory): load config → configure logging → init dependencies → init DB → start workers. Shutdown reverses it cleanly. Configuration has one source and one loading mechanism accessed via a central interface — secrets never committed.
-
-## Testing
-
-Tests mirror the structure (`tests/test_routes|test_services|test_core|test_common` + `integration/`):
-
-- **Unit**: functions/classes/domain behavior isolated
-- **Integration**: DB access, external integrations, service workflows, endpoints
-- **E2E**: complete workflows from the API boundary
+- **AI Rewriting Pipeline**:
+  1. **On-Device Apple Intelligence (`apple-fm-sdk`)**: Primary local provider on macOS (`https://github.com/apple/python-apple-fm-sdk.git`) via `fm.SystemLanguageModel()` and `fm.LanguageModelSession()`, or via a lightweight host bridge (`APPLE_FM_BRIDGE_URL`, e.g. `http://host.docker.internal:11435`) when running inside a Linux Docker container on a Mac host.
+  2. **Ollama (`OLLAMA_BASE_URL`)**: Local/container LLM fallback (`http://localhost:11434` or `http://host.docker.internal:11434`) for free open-weights rewriting.
+  3. **OpenRouter (`OPENROUTER_API_KEY`)**: Cloud fallback (`https://openrouter.ai/api/v1/chat/completions`) targeting free-tier models (`meta-llama/llama-3.3-70b-instruct:free`).
+  4. **Deterministic Fallback**: Offline safe text normalization when no AI runtime is reachable.
 
 ## Placement Rule
 
-Before adding code, ask which responsibility it is:
+Before adding code, ask which responsibility it owns:
 
 ```text
-HTTP handling?            → routes/
-Business logic/integration? → services/
-Domain/orchestration/algorithm? → core/
-Shared infrastructure?    → common/
-API/data validation model? → schemas/
+Talks to external API, SDK, binary, or disk?   → clients/
+Manages one domain process using a client?     → managers/
+Orchestrates a workflow across 2+ managers?    → processors/
+Top-level app startup, tenant, or sync service? → services/
+HTTP request/response or HTML template view?   → views.py / routes/
+API request/response validation model?         → schemas.py
 ```
 
 Never place code by convenience. A newcomer should be able to locate any feature's API boundary, logic, integrations, and tests without understanding the whole app.
