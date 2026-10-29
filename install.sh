@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# install.sh — Install jagskills humanize/ai-check skills to agent directories
+# install.sh — Install jagskills prompt-agent/humanize/ai-check skills to agent directories
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")" && pwd)"
@@ -34,22 +34,25 @@ ensure_dir "$CHATGPT_SKILLS_DIR"
 
 case "${1:-all}" in
   claude)
-    # Claude Code / Desktop: copy humanise.md and ai-check.md to skills dir
+    # Claude Code / Desktop: copy the first-pass prompt skill and writing skills
+    cp "$COMMON_DIR/prompt-agent.md" "$CLAUDE_SKILLS_DIR/prompt-agent.md"
     cp "$COMMON_DIR/humanise.md" "$CLAUDE_SKILLS_DIR/humanise.md"
     cp "$COMMON_DIR/ai-check.md" "$CLAUDE_SKILLS_DIR/ai-check.md"
-    echo "✅ Installed humanize + ai-check to Claude Code skills dir: $CLAUDE_SKILLS_DIR"
+    echo "✅ Installed prompt-agent + humanize + ai-check to Claude Code skills dir: $CLAUDE_SKILLS_DIR"
     ;;
   codex)
-    # Codex CLI: copy skills to codex skills dir
+    # Codex CLI: copy the first-pass prompt skill and writing skills
+    cp "$COMMON_DIR/prompt-agent.md" "$CODEX_SKILLS_DIR/prompt-agent.md"
     cp "$COMMON_DIR/humanise.md" "$CODEX_SKILLS_DIR/humanise.md"
     cp "$COMMON_DIR/ai-check.md" "$CODEX_SKILLS_DIR/ai-check.md"
-    echo "✅ Installed humanize + ai-check to Codex CLI skills dir: $CODEX_SKILLS_DIR"
+    echo "✅ Installed prompt-agent + humanize + ai-check to Codex CLI skills dir: $CODEX_SKILLS_DIR"
     ;;
   chatgpt)
-    # ChatGPT: copy as custom instructions
+    # ChatGPT: copy the first-pass prompt skill and writing skills
+    cp "$COMMON_DIR/prompt-agent.md" "$CHATGPT_SKILLS_DIR/prompt-agent.md"
     cp "$COMMON_DIR/humanise.md" "$CHATGPT_SKILLS_DIR/humanize_skill.md"
     cp "$COMMON_DIR/ai-check.md" "$CHATGPT_SKILLS_DIR/ai_check_skill.md"
-    echo "✅ Installed humanize + ai-check to ChatGPT skills dir: $CHATGPT_SKILLS_DIR"
+    echo "✅ Installed prompt-agent + humanize + ai-check to ChatGPT skills dir: $CHATGPT_SKILLS_DIR"
     ;;
   all)
     # Install to all three
@@ -65,6 +68,6 @@ esac
 
 echo ""
 echo "Installed files:"
-ls -la "$CLAUDE_SKILLS_DIR"/humanise.md "$CLAUDE_SKILLS_DIR"/ai-check.md 2>/dev/null || echo "  (Claude dir check)"
-ls -la "$CODEX_SKILLS_DIR"/humanise.md "$CODEX_SKILLS_DIR"/ai-check.md 2>/dev/null || echo "  (Codex dir check)"
-ls -la "$CHATGPT_SKILLS_DIR"/humanize_skill.md "$CHATGPT_SKILLS_DIR"/ai_check_skill.md 2>/dev/null || echo "  (ChatGPT dir check)"
+ls -la "$CLAUDE_SKILLS_DIR"/prompt-agent.md "$CLAUDE_SKILLS_DIR"/humanise.md "$CLAUDE_SKILLS_DIR"/ai-check.md 2>/dev/null || echo "  (Claude dir check)"
+ls -la "$CODEX_SKILLS_DIR"/prompt-agent.md "$CODEX_SKILLS_DIR"/humanise.md "$CODEX_SKILLS_DIR"/ai-check.md 2>/dev/null || echo "  (Codex dir check)"
+ls -la "$CHATGPT_SKILLS_DIR"/prompt-agent.md "$CHATGPT_SKILLS_DIR"/humanize_skill.md "$CHATGPT_SKILLS_DIR"/ai_check_skill.md 2>/dev/null || echo "  (ChatGPT dir check)"

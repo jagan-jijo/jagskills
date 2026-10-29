@@ -5,12 +5,13 @@ A comprehensive set of workflow skills for AI coding assistants (OpenCode, Codex
 ## Quick Start
 
 1. Copy this folder into your project as `skills/`
-2. Remove `skills/.git/` if you vendored this repo into another repo
+2. Remove `skills/.git/` if you copied this repo into another repo
 3. Copy `skills/jagskill` to `./.jagskill`, then edit it with your project's actual conventions
 4. Generate `AGENTS.md` per `common/ai-assistant-integration.md`
-5. Start non-trivial work with `common/master-orchestrator.md`
-6. Optional: invoke `opencode-team-setup` to install a multi-agent subagent team
-7. Optional: ask about Caveman / SigMap for aggressive token reduction (`common/ai-mem.md`)
+5. Run `common/prompt-agent.md` first for every prompt
+6. Start non-trivial work with `common/master-orchestrator.md`
+7. Optional: invoke `opencode-team-setup` to install a multi-agent subagent team
+8. Optional: ask about Caveman / SigMap for aggressive token reduction (`common/ai-mem.md`)
 
 ## Skills Overview
 
@@ -18,15 +19,18 @@ A comprehensive set of workflow skills for AI coding assistants (OpenCode, Codex
 
 | Skill | File | When to Use |
 |-------|------|-------------|
-| **Master Orchestrator** | `master-orchestrator.md` | First for any non-trivial engineering task |
+| **Prompt Agent** | `prompt-agent.md` | First for every prompt — context, prompt engineering, skill routing, and evaluation |
+| **Master Orchestrator** | `master-orchestrator.md` | Execution owner after prompt-agent for non-trivial engineering tasks |
 | **Brainstorming** | `brainstorming.md` | Before ANY creative work — refine ideas into designs |
 | **TDD** | `test-driven-development.md` | Before writing ANY implementation code — RED-GREEN-REFACTOR |
 | **Debugging** | `debugging.md` | Bugs/test failures/unexpected behavior — root cause before fixes |
 | **Verification** | `python/verification.md` | Before claiming work is complete — evidence or it didn't happen |
 | **Code Review** | `code-review.md` | After completing tasks, before merging |
 | **AI Integration** | `ai-assistant-integration.md` | AGENTS.md anchor + per-harness wiring (OpenCode, Codex, Claude) |
-| **OpenCode Team Setup** | `opencode-team-setup.md` | Installs plan + build/python/frontend/researcher/webbot/tester/ops/reporter/reviewer by default, LSP-enabled review subagents |
+| **OpenCode Team Setup** | `opencode-team-setup.md` | Installs prompt-agent + plan + build/python/frontend/researcher/webbot/tester/ops/reporter/reviewer by default, LSP-enabled review subagents |
 | **SaltStack Infrastructure** | `saltstack-infrastructure-setup.md` | Generates `/srv/salt/main/pillar` + `/srv/salt/main/states`, validates them, and hands apply commands to the operator |
+| **Website Development** | `website-development.md` | Premium interactive websites, copy, Lenis/GSAP motion, SEO, security, rebuilds, and visual verification |
+| **Website Skill Sources** | `website-skill-sources.md` | Routes website work to local skill paths, runtime dependencies, and upstream sources |
 | **AI Memory** | `ai-mem.md` | Obsidian-style memory under `.memory/`, vector DB, prompt history, LSP preflight, SigMap grounding |
 | **Backend Architecture** | `backend-architecture.md` | Where code belongs in layered FastAPI services |
 | **Git Hygiene** | `git-hygiene.md` | Secrets/artifacts in repos: prevent, detect, remediate |
@@ -66,21 +70,54 @@ A comprehensive set of workflow skills for AI coding assistants (OpenCode, Codex
 | **GSAP** | `gsap-skill.md` | Animation patterns + reduced-motion |
 | **Browser Extensions** | `browser-extensions.md` | Service-worker lifecycle and chrome.storage safety |
 
+### Website workflow
+
+```text
+prompt-agent → master orchestrator → website-development → inspect project + Websites context → design/read brief
+→ impeccable + taste + scroll-craft + ui-ux-pro-max
+→ LottieFiles → Genjutsu thesis approval → Emil → GSAP/Lenis/Three.js
+→ backend/API reassessment → Playwright/browser + integration checks
+→ SEO audit → security audit → developer handoff
+```
+
+### External website skill routes
+
+The complete source map, install notes, and fallback rules live in
+`common/website-skill-sources.md`:
+
+| Route | Role |
+|---|---|
+| `impeccable` | Design audit, hierarchy, accessibility, and polish |
+| `design-taste-frontend` | Custom visual direction and anti-template checks |
+| `scroll-craft` | Page grammar, scroll composition, and signature move |
+| `lenis` | Runtime smooth scrolling and scroll synchronization |
+| `gsap-*` | Motion, ScrollTrigger, timelines, plugins, frameworks, and performance |
+| `humanizer` | Human-sounding customer-facing copy |
+| `seo` / `seo-audit` | Technical SEO and crawl audit |
+| `security-audit` | Post-development security review |
+| `expo-overview` | Missing-skill discovery fallback |
+| `replica-recon` / `replica` | Rebuild and clean-room reconstruction workflow |
+| `ui-ux-pro-max` | Component and product UI patterns |
+| `lottiefiles-motion-design` | Base motion principles and patterns |
+| `genjutsu` | Interaction thesis and interaction quality gate |
+| `emil` | Animation, micro-interaction, review, and performance guidance |
+| `three.js` | Runtime 3D/WebGL dependency when the brief needs 3D |
+
 ## Workflow Templates
 
 ### Feature Development
 ```text
-master orchestrator → memory/context check → design doc → TDD (per component) → verification → code review
+prompt-agent → master orchestrator → memory/context check → design doc → TDD (per component) → verification → code review
 ```
 
 ### Bug Fix
 ```text
-master orchestrator → debugging (root cause) → TDD (regression test) → fix → verification → code review
+prompt-agent → master orchestrator → debugging (root cause) → TDD (regression test) → fix → verification → code review
 ```
 
 ### Multi-Agent Sprint (OpenCode team installed)
 ```text
-plan master-orchestrator routes tasks → researcher/webbot inspect → python/build/frontend implement
+prompt-agent briefs → plan master-orchestrator routes tasks → researcher/webbot inspect → python/build/frontend implement
 → tester verifies → ops checks runtime → reporter records context
 ```
 
@@ -89,7 +126,10 @@ plan master-orchestrator routes tasks → researcher/webbot inspect → python/b
 Assistants discover skills by:
 1. Reading `AGENTS.md` at the project root (all major harnesses)
 2. Matching YAML frontmatter `description` triggers (OpenCode, Claude Code native)
-3. Loading `master-orchestrator.md` first for non-trivial tasks, then loading role-specific skills based on the current task
+3. Loading `prompt-agent.md` first for every prompt, then loading
+   `master-orchestrator.md` and role-specific skills based on the current task
+4. For website work, loading `common/website-development.md` and
+   `common/website-skill-sources.md` before narrower frontend or animation skills
 
 ## Extending
 
@@ -97,8 +137,9 @@ To add a new skill:
 1. Create `<category>/your-skill.md`
 2. Add YAML frontmatter with `name` and trigger-rich `description`
 3. Keep it dense: rules, tables, checklists — not prose
-4. Reference only files/skills that exist in this repo
-5. Add it to this INDEX.md
+4. Reference local files and external sources through a named registry; do not
+   pretend an unavailable external skill is installed
+5. Add it to this INDEX.md and the relevant orchestrator routing
 
 ## Customizing for Your Project
 

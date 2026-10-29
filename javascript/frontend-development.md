@@ -1,6 +1,6 @@
 ---
 name: frontend-development
-description: "Master orchestrator for frontend development: coordinates taste/ui-ux-pro-max/impeccable/gsap skills, defines project structure, component/API/hook patterns, and merge-gate checklists. Use for any UI architecture or review work."
+description: "Use when implementing or reviewing frontend interfaces. For websites, load common/website-development.md first; this skill covers component, API, hook, accessibility, and frontend architecture patterns."
 ---
 
 # Frontend Development — Master Orchestrator
@@ -10,7 +10,9 @@ Coordinates specialized skills into one system:
 | Concern | Source |
 |---|---|
 | Design direction + tokens | `taste` / `ui-ux-pro-max` / `impeccable` skills |
-| Animation patterns | `gsap-skill` |
+| Website workflow | `common/website-development.md` + `common/website-skill-sources.md` |
+| Animation patterns | LottieFiles → Genjutsu thesis → Emil → `gsap-skill` + Lenis where smooth scrolling is required |
+| 3D/WebGL | Three.js runtime only when the approved brief needs 3D |
 | Coding conventions | `.jagskill` / `jagskill` |
 
 ## Project Structure
@@ -97,6 +99,8 @@ Data hooks return `{ data, loading, error, refetch }`; handle `enabled`; cleanup
 3. **Animations** (see gsap-skill): hooks only, transform/opacity only, easing never `linear`, 0.2s micro / 0.5–0.8s transitions, kill tweens on unmount, CSS `transition` for trivial changes.
 4. **Pages must implement all states**: Loading → Empty → Error (+retry) → Data.
 5. **Security**: no secrets/tokens in client code · `credentials: 'include'` for auth cookies · CSP configured · XSS-checked rendering (escape or sanitize — see `rendering-untrusted-content.md`).
+6. **Website routing**: website design, copy, rebuild, SEO, and security work starts with `common/website-development.md`; do not skip its external skill routing or post-build audits.
+7. **Delivery order**: when a page needs a backend, finish the contract and tests before UI work; after UI work, run Playwright/browser checks and backend/API integration checks before the security gate.
 
 ## Merge Gates
 
@@ -126,6 +130,9 @@ Performance:
 frontend-development (orchestrator)
 ├── taste / ui-ux-pro-max   → design direction, implementation specs
 ├── impeccable              → polish/a11y audit
-├── gsap-skill              → animation patterns
+├── LottieFiles + Genjutsu + Emil → motion intent, thesis, and animation review
+├── gsap-skill + Lenis      → animation and smooth-scroll patterns
+├── Three.js                → approved 3D/WebGL runtime only
+├── website-development     → website brief, content, SEO, security, rebuild gates
 └── jagskill                → coding conventions
 ```

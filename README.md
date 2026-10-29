@@ -2,7 +2,7 @@
 
 `jagskills` teaches your coding clients to work like one disciplined engineering system instead of a pile of unrelated prompts.
 
-The core idea is simple: load a **master orchestrator** first, let it recover memory and project context, force it to clarify intent before coding, then have it write a short spec, create a TDD-first plan, and route work to the right specialist agents.
+The core idea is simple: run **prompt-agent** first to turn the raw request into a clear, context-aware brief, then let the master orchestrator approve the design, plan the work, and route it to the right specialist agents.
 Drop it in once, and every assistant follows the same disciplined patterns — no re-teaching needed.
 Build from realworld development methodologies and practices to teahc your coding agents on how to write clean, simple and maintainable code
 
@@ -10,7 +10,7 @@ Build from realworld development methodologies and practices to teahc your codin
 
 | Problem | What jagskills changes |
 |---------|------------------------|
-| AI assistants jump into code too early | The master orchestrator clarifies intent before implementation |
+| AI assistants jump into code too early | Prompt-agent clarifies the request before the orchestrator plans implementation |
 | Sessions forget prior decisions and rules | Memory, prompt history, and durable notes are checked first |
 | Code quality drifts between tools | One shared workflow works across OpenCode, Codex CLI, Claude Code, Cursor, Windsurf, and Copilot-adjacent setups |
 | Testing gets skipped | TDD, verification, and review are part of the plan, not an afterthought |
@@ -28,28 +28,30 @@ Paste this into your AI coding assistant at your project root — it fetches and
 ```
 Set up the jagskills framework in this project.
 
-1. Fetch: if skills/common/master-orchestrator.md is missing, run
+1. Fetch: if skills/common/prompt-agent.md is missing, run
    git clone https://github.com/jagan-jijo/jagskills.git ./skills && rm -rf ./skills/.git
    If it already exists, refresh with: git -C ./skills pull --ff-only
 2. Read skills/common/ai-assistant-integration.md and follow its
    "During setup" section exactly. Ask me: FULL setup (interview)
    or DEFAULT setup (infer from repo, mark every assumption).
-3. Install the OpenCode agent team via skills/common/opencode-team-setup.md
+3. Run skills/common/prompt-agent.md first for every prompt. It rewrites the request,
+   builds context, selects skills, and defines evaluation evidence before work starts.
+4. Install the OpenCode agent team via skills/common/opencode-team-setup.md
    (all agents incl. reviewer install by default; LSP enabled for review)
    unless I explicitly decline part of it.
-4. Offer SigMap (.context/ maps) and Caveman token reduction per
+5. Offer SigMap (.context/ maps) and Caveman token reduction per
    skills/common/ai-mem.md and the README.
-5. Generate .jagskill, AGENTS.md, and the memory skeleton, then show me
+6. Generate .jagskill, AGENTS.md, and the memory skeleton, then show me
    everything generated and wait for my corrections before treating any
    of it as trusted context.
-6. Run the validation checklist from opencode-team-setup.md and report
+7. Run the validation checklist from opencode-team-setup.md and report
    results in <=20 lines.
 ```
 
 ### Or Set It Up Manually
 
 ```bash
-# 1. Vendor the framework into your project
+# 1. Clone the framework into your project
 git clone https://github.com/jagan-jijo/jagskills.git ./skills
 
 # 2. Remove the nested git repo if you are embedding it into another project
@@ -63,7 +65,7 @@ Then:
 
 1. Edit `.jagskill` to match your real project structure, stack, naming, testing, and logging conventions.
 2. Create `AGENTS.md` using `skills/common/ai-assistant-integration.md`. Your assistant offers **full setup** (asks about your project) or **default setup** (inspects the repo, infers everything, marks assumptions for your review) — pick either.
-3. Start every non-trivial task with `skills/common/master-orchestrator.md`.
+3. Run `skills/common/prompt-agent.md` for every prompt, then start non-trivial work with `skills/common/master-orchestrator.md`.
 4. If you use OpenCode subagents, install the team from `skills/common/opencode-team-setup.md`.
 5. Review what setup generated (`.jagskill`, `AGENTS.md`, `.context/`, `.memory/`) and correct it — your corrections become durable memory, and the system keeps learning and updating them as development grows.
 
@@ -74,20 +76,35 @@ If you want to keep `jagskills` as its own synced checkout, keep its `.git/` fol
 For real engineering work, the expected flow is:
 
 ```
-master orchestrator -> memory/LSP/context check -> clarify objective -> short spec -> approval -> TDD-first plan -> specialist execution -> verification -> review
+prompt-agent -> master orchestrator -> memory/LSP/context check -> clarify objective -> short spec -> approval -> TDD-first plan -> specialist execution -> verification -> review
 ```
 
-The orchestrator is the entry point. Specialist agents are executors, not free-roaming architects.
+Prompt-agent is the intake gate; the orchestrator owns execution. Specialist agents are executors, not free-roaming architects.
+
+For a change that spans more than one surface, use this delivery order:
+
+```text
+prompt-agent -> context + questions -> design approval -> plan -> backend when needed
+-> factual content -> frontend -> backend reassessment
+-> Playwright/browser check -> backend/API integration check
+-> security audit -> evidence-backed developer handoff
+```
+
+The website route adds the local source registry, the approved motion order
+(`LottieFiles -> Genjutsu -> Emil -> GSAP/Lenis/Three.js`), SEO review, and
+browser checks. Three.js, Lenis, and GSAP remain project runtime dependencies;
+their skill guidance is kept separately from the runtime packages.
 
 ## Built-In Workflows
 
 | Scenario | Workflow |
 |----------|----------|
-| **New feature** | master orchestrator -> clarify -> design -> TDD -> implement -> verify -> review |
-| **Bug fix** | master orchestrator -> memory/context check -> debugging -> regression test -> fix -> verify -> review |
-| **Multi-step change** | master orchestrator -> plan -> route work to specialists -> integrate -> verify |
-| **Frontend work** | master orchestrator -> design direction -> frontend specialist -> visual verification |
-| **SaltStack infrastructure** | master orchestrator -> inspect existing roots -> generate pillar/states -> validate -> operator-approved apply |
+| **New feature** | prompt-agent -> master orchestrator -> clarify -> design -> TDD -> implement -> verify -> review |
+| **Bug fix** | prompt-agent -> master orchestrator -> memory/context check -> debugging -> regression test -> fix -> verify -> review |
+| **Multi-step change** | prompt-agent -> master orchestrator -> plan -> route work to specialists -> integrate -> verify |
+| **Frontend work** | prompt-agent -> master orchestrator -> design direction -> frontend specialist -> visual verification |
+| **Website work** | prompt-agent -> master orchestrator -> website-development -> inspect project/website context -> design/motion/content -> SEO + security audit -> developer handoff |
+| **SaltStack infrastructure** | prompt-agent -> master orchestrator -> inspect existing roots -> generate pillar/states -> validate -> operator-approved apply |
 
 
 Each workflow is built into the skills — no need to remind your assistant each time.
@@ -96,7 +113,8 @@ Each workflow is built into the skills — no need to remind your assistant each
 
 | Skill | What it does | When to use |
 |-------|--------------|-------------|
-| **Master Orchestrator** | Runs the repo-aware workflow contract | First for any non-trivial engineering task |
+| **Master Orchestrator** | Runs the repo-aware workflow contract | Execution owner after prompt-agent for non-trivial engineering tasks |
+| **Prompt Agent** | Re-engineers every request, builds context, selects skills, and defines evaluation evidence | First for every user prompt |
 | **Brainstorming** | Refines ideas into designs | When requirements or product shape are still fuzzy |
 | **TDD** | Enforces red/green/refactor | Before implementation code |
 | **Debugging** | Finds root cause before fixes | Bugs, test failures, unexpected behavior |
@@ -105,6 +123,8 @@ Each workflow is built into the skills — no need to remind your assistant each
 | **Incremental Dev** | Enforces minimal diffs, extends existing code, prevents whole-file rewrites | Any coding, scaling, or bug fix task |
 | **Code Review** | Requests structured review | After major work, before merge |
 | **Frontend Dev** | UI components and pages (`javascript/frontend-development.md` + `frontend` specialist) | Building frontend interfaces |
+| **Website Development** | Premium interactive website design, content, motion, SEO, security, rebuilds, and browser verification | Website, landing page, portfolio, redesign, or rebuild work |
+| **Website Skill Sources** | Upstream skill URLs, local skill paths, fallback behavior, and source/version discipline | Finding or checking a website skill |
 | **SaltStack Infrastructure** | Generates and validates the `/srv/salt/main/pillar` + `/srv/salt/main/states` tree | Infrastructure-as-code for Salt masters/minions |
 | **AI Memory** | Recovers `.memory/`, vector DB, and prompt history context | Before implementation planning |
 | **AI Integration** | Wires the framework into each client | During project setup |
@@ -113,10 +133,10 @@ See `INDEX.md` for the full catalog.
 
 ## Multi-Agent And Multi-Model
 
-The framework supports a specialist-agent setup, but the **master orchestrator stays in charge**.
+The framework supports a specialist-agent setup, but **prompt-agent handles intake and the master orchestrator stays in charge**.
 
 - `plan` is the primary orchestrator in OpenCode-style setups.
-- `python`, `build`, `frontend`, `tester`, `ops`, `researcher`, `reporter`, and `reviewer` are specialists — all installed by default, no per-agent permission prompts.
+- `prompt-agent` handles read-only intake; `python`, `build`, `frontend`, `tester`, `ops`, `researcher`, `reporter`, and `reviewer` are specialists — all installed by default, no per-agent permission prompts.
 - If the client supports per-agent model overrides, you can route stronger models to orchestration/review and faster models to research/reporting.
 - Only enable multi-model routing when the user or project configuration allows it.
 
@@ -127,4 +147,4 @@ The framework supports a specialist-agent setup, but the **master orchestrator s
 - OpenCode team install: `common/opencode-team-setup.md`
 - Memory and LSP preflight: `common/ai-mem.md`
 - Skill catalog: `INDEX.md`
-- Use with ChatGPT/Claude: Run `./install.sh all` to install humanize + ai-check to all three agent skill directories, or see `common/humanise.md` for exact git repo commands to paste as system prompts.
+- Use with ChatGPT/Claude: Run `./install.sh all` to install prompt-agent, humanize, and ai-check to all three agent skill directories, or see `common/humanise.md` for exact git repo commands to paste as system prompts.

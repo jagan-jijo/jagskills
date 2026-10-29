@@ -1,17 +1,19 @@
 ---
 name: master-orchestrator
-description: "Use as the first workflow skill for any non-trivial build, refactor, bug fix, or architecture task. Recovers memory and LSP context, clarifies intent before coding, presents a short readable spec, writes a TDD-first plan, then routes execution to specialist agents or inline roles."
+description: "Use after prompt-agent for any non-trivial build, refactor, bug fix, or architecture task. Recovers memory and LSP context, clarifies intent before coding, presents a short readable spec, writes a TDD-first plan, then routes execution to specialist agents or inline roles."
 ---
 
 # Master Orchestrator
 
-Use this as the default entry point for real engineering work.
+Use this as the default execution entry point for real engineering work. Every user
+prompt first passes through `common/prompt-agent.md`, which prepares the context,
+engineered prompt, skill map, and evaluation plan.
 
 The orchestrator owns the sequence. It does not jump straight into code, and it does not let specialist agents invent scope on their own.
 
 ## When To Use
 
-Use this first when the task will:
+Use this after prompt-agent when the task will:
 
 - change code or behavior
 - add a feature
@@ -26,15 +28,63 @@ For simple factual questions or one-off commands, answer directly after a light 
 
 Follow this order unless the user explicitly asks to skip part of it:
 
-1. Recover context.
-2. Clarify the real objective.
-3. Present a short design in chunks the user can read.
-4. Get approval.
-5. Write a TDD-first implementation plan.
-6. Execute through the right specialist role.
-7. Verify and review with evidence.
+1. Run prompt-agent intake and receive the engineered prompt brief.
+2. Recover and validate context.
+3. Clarify the real objective.
+4. Present a short design in chunks the user can read.
+5. Get approval.
+6. Write a TDD-first implementation plan.
+7. Execute through the right specialist role.
+8. Verify and review with evidence.
 
 Do not merge these phases into one blob. The point is controlled execution, not theatrical process.
+
+## Universal delivery sequence
+
+Use this sequence for every non-trivial product or engineering change. Skip only
+the phases that inspection proves are irrelevant, and say why they were skipped.
+
+```text
+prompt-agent intake and prompt evaluation
+  -> context + active diff check
+  -> requirements and questions
+  -> short design approval
+  -> implementation plan + skill routing
+  -> backend work when the requirement needs it
+  -> factual content preparation when content is part of the requirement
+  -> frontend work against the verified contract
+  -> backend reassessment after frontend work
+  -> Playwright/browser and responsive interaction checks
+  -> backend/API integration checks
+  -> security audit after development or a build
+  -> verification evidence + developer handoff
+```
+
+### Backend and content order
+
+- Inspect the project stack before choosing a backend route. Python services use
+  `common/backend-architecture.md` plus the relevant Python API and testing skills.
+  JavaScript or TypeScript website backends use the project's existing server,
+  route, schema, and test conventions; do not invent a second backend layout.
+- Finish the backend contract, loading/error states, validation, and tests before
+  building the frontend when the feature depends on a server.
+- Load `common/writing.md` and the approved humanizer source before writing visible
+  copy, metadata, schema descriptions, alt text, or error text. Preserve facts and
+  turn missing facts into questions.
+- After frontend work, trace every changed interaction back to its API or server
+  behavior. Add the smallest approved backend change if a missing field or state is
+  exposed; return an unresolved scope decision instead of guessing.
+
+### Browser and integration order
+
+- Use the project's Playwright/browser skill when available. Check the requested
+  behavior, icons, spacing, alignment, responsive widths, keyboard focus, reduced
+  motion, loading, empty, error, and success states.
+- Follow browser checks with backend/API integration checks. Confirm the browser
+  request, response, persistence or side effect, and failure path instead of only
+  checking that a button changed local state.
+- Run the defensive security workflow after any development or build. Website work
+  also runs the SEO audit. Report unavailable commands and manual follow-ups.
 
 ## Talk Small (Token Economy)
 
@@ -49,7 +99,8 @@ Every reply costs tokens. Default to the shortest response that fully answers:
 
 ## Phase 1: Recover Context First
 
-Before proposing changes, inspect the sources of truth that already exist:
+Prompt-agent performs the first context pass. Before proposing changes, the
+orchestrator validates the brief against the sources of truth that already exist:
 
 - `AGENTS.md`, `CLAUDE.md`, `.jagskill`, and nearby repo instructions
 - relevant skills for the task
@@ -62,7 +113,8 @@ The goal is to avoid re-solving known problems, duplicating code, or fighting th
 
 ## Phase 2: Clarify Before Coding
 
-If the user is building or changing something, step back and identify what they are really trying to achieve.
+Start from the engineered prompt brief. If the user is building or changing
+something, step back and identify what they are really trying to achieve.
 
 Clarify:
 
@@ -107,10 +159,12 @@ If specialist-agent support exists, the orchestrator keeps the plan and dispatch
 Use specialist roles only for the work they own:
 
 - researcher: docs, upstream behavior, dependency facts
+- prompt-agent: raw prompt normalization, context brief, skill selection, and prompt evaluation
 - webbot: browser observation and UI state checks
 - build: general non-domain implementation and glue
 - python: Python implementation following repo conventions
 - frontend: design system, components, UI behavior
+- website-development: premium website design, content, motion, SEO, security, rebuilds, and visual verification
 - tester: adversarial verification and regression tests
 - ops: runtime, process, env, database, container issues
 - saltstack-infrastructure-setup: Salt pillars, states, masters, minions, and rollout commands
@@ -118,6 +172,18 @@ Use specialist roles only for the work they own:
 - reviewer: quality review before merge or handoff
 
 Specialists do not make product-scope, architecture, or orchestration decisions alone. If the task becomes ambiguous, they return to the orchestrator.
+
+### Website development default
+
+For website, landing-page, portfolio, redesign, interactive, copy, or rebuild
+work, load `common/website-development.md` and
+`common/website-skill-sources.md` before narrower frontend skills. Website
+design requires `impeccable`, `design-taste-frontend`, `scroll-craft`, and
+`ui-ux-pro-max`. Motion follows LottieFiles, Genjutsu, Emil, then the chosen
+GSAP/Lenis/Three.js runtime. Approve the Genjutsu interaction thesis before
+writing interaction code. After development, run Playwright/browser checks, the
+SEO audit, backend/API integration checks when applicable, and the Cloudflare
+security-audit workflow, then return findings and verification evidence.
 
 ### Infrastructure-as-code default
 
@@ -147,12 +213,18 @@ If per-agent model routing is unavailable, keep one model and preserve the same 
 Before declaring success:
 
 - run the relevant checks
+- after any development, run the relevant security-audit workflow and report
+  findings; website work also runs the SEO audit
 - inspect the resulting diffs
 - confirm specialists stayed inside scope
 - record key decisions and discoveries for the next session
 - keep docs and memory truthful: write confirmed facts to `.memory/` as they happen, refresh stale docs, and regenerate the SigMap map when structure changed
 - if reality contradicts recorded context (`.memory/`, `.jagskill`, `AGENTS.md`, `.context/`), raise the mismatch and ask instead of guessing
 - if SigMap exists, ground non-trivial claims: `sigmap verify <file>` or `sigmap judge`
+
+Agents do not run `git commit`, `git push`, force-push, deploy, or destructive Git
+operations. They report the working-tree diff and verification evidence; the
+developer reviews and decides whether to commit.
 
 Never claim a command passed unless it actually ran.
 

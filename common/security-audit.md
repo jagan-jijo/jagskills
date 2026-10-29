@@ -9,6 +9,20 @@ A systematic, source-first security audit and vulnerability review framework for
 
 A security candidate without a concrete affected principal, resource boundary violation, or reproducible outcome is not a confirmed finding. Always optimize for the smallest safe defensive fix.
 
+## Required post-development gate
+
+Run this audit, or the approved domain-specific security workflow, after every
+development task. Report confirmed, needs-validation, and rejected findings to
+the developer with exact locations and evidence. If the Cloudflare upstream
+skill is unavailable, use this local baseline, say so, and record the manual
+step needed to complete the audit. Never claim a security audit ran without
+actual output.
+
+The security audit is the final technical gate after backend work, content and
+frontend changes, browser checks, and API integration checks. If the task produced
+a build artifact or deployed/local build, audit the built surface as well as source
+configuration. Website work also runs the SEO audit before this security handoff.
+
 ---
 
 ## 1. Audit Principles

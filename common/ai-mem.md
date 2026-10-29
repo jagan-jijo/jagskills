@@ -1,10 +1,10 @@
 ---
 name: ai-mem
-description: "Use before working in a repo with .memory/ project memory: the master orchestrator checks Obsidian-style notes, vector DB for prior context first, log every interaction to prompt_history.md, and LSP or semantic feedback before planning or dispatching implementation work."
+description: "Use before working in a repo with .memory/ project memory: prompt-agent and the master orchestrator check Obsidian-style notes, vector DB for prior context first, log every interaction to prompt_history.md, and use LSP or semantic feedback before planning or dispatching implementation work."
 ---
 # Language Server Protocol (LSP) Setup for the coding assistants and IDEs
 
-The master orchestrator should consume this context before implementation planning and before dispatching specialist agents.
+Prompt-agent and the master orchestrator should consume this context before implementation planning and before dispatching specialist agents.
 
 Setup LSP servers for the tools to use diagnostics as feedbacks for the agents.
 
@@ -120,11 +120,11 @@ Session close:
 
 # AI Memory & Obsidian Integration
 
-Persistent project memory across sessions via `.memory/` (Obsidian-style notes) + local Turso/libSQL vector DB. The master orchestrator should run the full preflight once before planning or dispatch. Specialists should re-check memory directly only when the plan asks for it or when their work depends on unresolved historical context.
+Persistent project memory across sessions via `.memory/` (Obsidian-style notes) + local Turso/libSQL vector DB. Prompt-agent should recover the relevant context first; the master orchestrator validates it before planning or dispatch. Specialists should re-check memory directly only when the plan asks for it or when their work depends on unresolved historical context.
 
 ## Absolute Priority Rule
 
-Before the master orchestrator inspects code or starts planning, it MUST:
+Before prompt-agent and the master orchestrator inspect code or start planning, they MUST:
 
 1. Check `.memory/` — review `decisions/`, `knowledge/`, `patterns/` for relevant context
 2. Query the vector DB for similar memories, solutions, code patterns

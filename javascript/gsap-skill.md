@@ -1,6 +1,6 @@
 ---
 name: gsap-skill
-description: "Use when implementing GSAP animations or interactions: React hooks for hover/page-transition/scroll-reveal, ScrollTrigger registration, performance rules (transform/opacity only), reduced-motion support, timeline cleanup."
+description: "Use when implementing GSAP animations or interactions: React hooks for hover/page-transition/scroll-reveal, ScrollTrigger registration, Lenis synchronization, performance rules, reduced-motion support, and timeline cleanup."
 ---
 
 # GSAP Skill — Animation & Interaction Patterns
@@ -12,6 +12,11 @@ Industry-standard JS animation library. Rules that hold everywhere:
 - **Organization**: animations go through defined hooks/utilities; no raw GSAP in component bodies.
 - **Cleanup**: kill timelines/tweens on unmount (`tl.kill()` / `gsap.killTweensOf()`).
 - No `gsap.globalTimeline()` usage — component-scoped timelines only.
+- For website motion, follow the shared order: LottieFiles intent, approved
+  Genjutsu interaction thesis, Emil animation guidance, then GSAP/Lenis/Three.js
+  runtime implementation.
+- For website work, load `common/website-development.md` and the matching GSAP
+  leaf skill from `common/website-skill-sources.md` before writing motion code.
 
 ## Setup
 
@@ -23,6 +28,14 @@ gsap.registerPlugin(ScrollTrigger)   // once, in app setup
 ```
 
 Record conventions in `.jagskill`: plugins in use, default easing (`power2.out`), default duration (0.5s).
+
+## Lenis synchronization
+
+When a website uses Lenis, keep it as the scroll owner and connect GSAP's
+ScrollTrigger through the supported update/sync path. Refresh triggers after
+images, fonts, or route content change. Preserve native anchors, keyboard focus,
+sticky elements, browser history, and reduced-motion behavior. Destroy both the
+Lenis instance and the GSAP context on unmount.
 
 ## Hook Patterns
 

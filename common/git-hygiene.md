@@ -9,6 +9,13 @@ Two classes of files keep ending up in repos: **secrets** and **dev artifacts**.
 Both are cheap to prevent and expensive to clean up after the fact, because git
 history is forever and public repos publish everything.
 
+## Agent Git boundary
+
+AI agents may inspect `git status`, `git diff`, history, and tracked-file lists,
+and may make approved working-tree edits. They never run `git commit`, `git push`,
+force-push, deploy, reset-overwrite, or destructive cleanup. The developer reviews
+the diff and decides whether and when to commit.
+
 ## The one rule everyone forgets
 
 **`.gitignore` does NOT untrack files that are already committed.** Adding a path
@@ -27,7 +34,10 @@ echo "path/to/file" >> .gitignore   # then ignore it so it doesn't come back
 
 `--cached` is the important flag — plain `git rm` deletes the working copy too.
 
-Before committing an untrack, confirm with the user: (1) any compromised credentials were **rotated first** — history is public the moment it was pushed; (2) this is the correct file/path; (3) they want the commit.
+Before a developer commits an untrack, confirm: (1) any compromised credentials
+were **rotated first** — history is public the moment it was pushed; (2) this is
+the correct file/path; (3) the developer has reviewed the diff and wants the
+commit.
 
 ## Vendoring one repo inside another
 
@@ -207,7 +217,7 @@ Remediate (if dirty):
 - [ ] `git rm --cached` + .gitignore entry for each offending file
 - [ ] .env.example documents required vars with placeholder values only
 - [ ] History scrub flagged as a maintainer follow-up if the secret is in history
-- [ ] **User confirmed before committing** (verified each step above)
+- [ ] **Developer reviewed and explicitly approved the commit** (verified each step above)
 
 Prevent:
 - [ ] Project .gitignore covers secrets, build artifacts, OS/editor noise

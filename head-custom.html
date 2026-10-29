@@ -102,7 +102,7 @@
       "name": "What is jagskills?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "jagskills is a universal skills framework that teaches AI coding assistants to work as one disciplined engineering system instead of a pile of unrelated prompts. It provides a master orchestrator that clarifies intent before coding, enforces TDD-first planning, and routes work to the right specialist agents. The framework works across OpenCode, Codex CLI, Claude Code, Cursor, Windsurf, and Copilot-adjacent setups."
+        "text": "jagskills is a universal skills framework that teaches AI coding assistants to work as one disciplined engineering system instead of a pile of unrelated prompts. It runs prompt-agent first to clarify and structure the request, then uses a master orchestrator for design approval, TDD-first planning, and specialist routing. The framework works across OpenCode, Codex CLI, Claude Code, Cursor, Windsurf, and Copilot-adjacent setups."
       }
     },
     {
@@ -110,7 +110,7 @@
       "name": "How do I install jagskills in my project?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "1. Vendor the framework: `git clone https://github.com/jagan-jijo/jagskills.git ./skills`. 2. Remove the nested git repo: `rm -rf ./skills/.git`. 3. Copy the project conventions: `cp ./skills/jagskill ./.jagskill`. 4. Edit `.jagskill` to match your project structure. 5. Generate `AGENTS.md` using `common/ai-assistant-integration.md`. 6. Start non-trivial work with `common/master-orchestrator.md`."
+        "text": "1. Clone the framework: `git clone https://github.com/jagan-jijo/jagskills.git ./skills`. 2. Remove the nested git repo: `rm -rf ./skills/.git`. 3. Copy the project conventions: `cp ./skills/jagskill ./.jagskill`. 4. Edit `.jagskill` to match your project structure. 5. Generate `AGENTS.md` using `common/ai-assistant-integration.md`. 6. Run `common/prompt-agent.md` for every prompt, then start non-trivial work with `common/master-orchestrator.md`."
       }
     },
     {
@@ -134,7 +134,7 @@
       "name": "What is the core workflow of jagskills?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "The expected flow is: master orchestrator → memory/LSP/context check → clarify objective → short spec → approval → TDD-first plan → specialist execution → verification → review. This workflow is built into the skills and applies to new features, bug fixes, multi-step changes, and frontend work."
+        "text": "The expected flow is: prompt-agent → master orchestrator → memory/LSP/context check → clarify objective → short spec → approval → TDD-first plan → specialist execution → verification → review. This workflow is built into the skills and applies to new features, bug fixes, multi-step changes, and frontend work."
       }
     },
     {
@@ -142,13 +142,13 @@
       "name": "How does the master orchestrator work?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "The master orchestrator is the entry point for any non-trivial engineering task. It first recovers memory and project context, then forces clarification of intent before coding. It routes work to the right specialist agents and ensures the workflow follows disciplined patterns — no re-teaching needed across sessions."
+        "text": "The master orchestrator owns execution after prompt-agent prepares the request. It recovers memory and project context, approves the design, creates the TDD-first plan, and routes work to the right specialist agents."
       }
     },
     {
       "@type": "Question",
       "name": "How do I set up AI memory with jagskills?",
-      "accepted": {
+       "acceptedAnswer": {
         "@type": "Answer",
         "text": "Use `common/ai-mem.md` for Obsidian-style memory under `.memory/`, vector DB, prompt history, LSP preflight, and SigMap grounding. The skill covers memory recovery, project context, and durable notes that persist across sessions."
       }
