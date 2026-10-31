@@ -26,6 +26,7 @@ A comprehensive set of workflow skills for AI coding assistants (OpenCode, Codex
 | **Debugging** | `debugging.md` | Bugs/test failures/unexpected behavior — root cause before fixes |
 | **Verification** | `python/verification.md` | Before claiming work is complete — evidence or it didn't happen |
 | **Code Review** | `code-review.md` | After completing tasks, before merging |
+| **Ponytail Overseer** | `ponytail-overseer.md` | Optional external review/oversight reference (v5.3.3). Documented posture only; not installed, not activated, no runtime dependency. |
 | **AI Integration** | `ai-assistant-integration.md` | AGENTS.md anchor + per-harness wiring (OpenCode, Codex, Claude) |
 | **OpenCode Team Setup** | `opencode-team-setup.md` | Installs prompt-agent + plan + build/python/frontend/researcher/webbot/tester/ops/reporter/reviewer by default, LSP-enabled review subagents |
 | **SaltStack Infrastructure** | `saltstack-infrastructure-setup.md` | Generates `/srv/salt/main/pillar` + `/srv/salt/main/states`, validates them, and hands apply commands to the operator |
@@ -107,12 +108,12 @@ The complete source map, install notes, and fallback rules live in
 
 ### Feature Development
 ```text
-prompt-agent → master orchestrator → memory/context check → design doc → TDD (per component) → verification → code review
+prompt-agent → master orchestrator → memory/context check → design doc → TDD (per component) → verification → code review → ponytail-overseer (optional)
 ```
 
 ### Bug Fix
 ```text
-prompt-agent → master orchestrator → debugging (root cause) → TDD (regression test) → fix → verification → code review
+prompt-agent → master orchestrator → debugging (root cause) → TDD (regression test) → fix → verification → code review → ponytail-overseer (optional)
 ```
 
 ### Multi-Agent Sprint (OpenCode team installed)

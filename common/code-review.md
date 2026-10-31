@@ -65,6 +65,11 @@ Catch issues before they cascade. The reviewer receives precisely crafted contex
 - [ ] No unused imports or variables
 - [ ] No commented-out code
 
+### Ponytail Overseer (Optional)
+- [ ] Review checklist posture referenced from `common/ponytail-overseer.md` (v5.3.3)
+- [ ] Not activated; used only as a documented reference for sloppy-code patterns
+- [ ] Does not install hooks, telemetry, or runtime dependencies
+
 ## How to Request
 
 ### 1. Get git SHAs

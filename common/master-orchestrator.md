@@ -58,6 +58,7 @@ prompt-agent intake and prompt evaluation
   -> backend/API integration checks
   -> security audit after development or a build
   -> verification evidence + developer handoff
+  -> ponytail-overseer (optional reference; v5.3.3; documented posture only; no runtime dependency)
 ```
 
 ### Backend and content order
